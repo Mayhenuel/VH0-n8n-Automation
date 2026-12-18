@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>VH0 Full-Workflow Interactive Demo · Tây Nguyên Food / SAMPLE_CO (CASE-0031)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+    --border: #e2e8f0; --primary: #1d4ed8; --ok: #16a34a; --warn: #d97706; --danger: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
+  .topbar { background: linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%); color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .topbar h1 { margin: 0 0 4px; font-size: 19px; }
+  .topbar .sub { font-size: 12.5px; color: #cbd5e1; }
+  .wrap { max-width: 1420px; margin: 0 auto; padding: 16px 20px 48px; }
+
+  /* Controls Bar */
+  .controls-box { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 4px rgba(15,23,42,.08); margin-bottom: 14px; border: 1px solid var(--border); }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ctrl-row + .ctrl-row { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+  .ctrl-label { font-size: 12px; font-weight: 800; color: #475569; text-transform: uppercase; margin-right: 4px; }
+
+  button.btn { border: 1px solid var(--border); background: #f8fafc; color: var(--ink); padding: 8px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 6px; }
+  button.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(15,23,42,.1); }
+  button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.btn-primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  button.btn-success { background: #16a34a; color: #fff; border-color: #16a34a; }
+  button.btn-warn { background: #f59e0b; color: #fff; border-color: #d97706; }
+  button.btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+  button.btn-dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+  button.btn-pulse { box-shadow: 0 0 0 3px rgba(29,78,216,.28); }
+
+  /* Banner */
+  .banner { padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .banner-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+  .banner-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+  .banner-ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+  .banner-danger { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+  /* Pipeline Canvas */
+  .pipeline-wrap { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(15,23,42,.07); margin-bottom: 14px; overflow-x: auto; }
+  .pipeline-title { font-size: 13px; font-weight: 800; color: #334155; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .wf-chain { display: flex; align-items: stretch; gap: 6px; min-width: 1120px; }
+  .wf-node { flex: 1; border: 2px solid var(--border); border-radius: 10px; padding: 9px 10px; background: #f8fafc; transition: .2s; position: relative; }
+  .wf-node.idle { opacity: 0.72; }
+  .wf-node.running { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 3px rgba(37,99,235,.2); }
+  .wf-node.waiting { border-color: #f59e0b; background: #fffbeb; box-shadow: 0 0 0 3px rgba(245,158,11,.22); }
+  .wf-node.done { border-color: #22c55e; background: #f0fdf4; }
+  .wf-node.alert { border-color: #ef4444; background: #fef2f2; box-shadow: 0 0 0 3px rgba(239,68,68,.18); }
+  .wf-arrow { display: flex; align-items: center; font-weight: 900; color: #94a3b8; font-size: 15px; }
+  .wfn-code { font-size: 10.5px; font-weight: 800; color: #1e40af; text-transform: uppercase; }
+  .wfn-name { font-size: 12px; font-weight: 800; margin: 2px 0; }
+  .wfn-state { font-size: 11px; color: #475569; }
+
+  /* KPI Grid & Charts */
+  .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 10px; margin-bottom: 14px; }
+  .card { background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 1px 3px rgba(15,23,42,.06); border-top: 4px solid #cbd5e1; }
+  .card.ok { border-top-color: var(--ok); }
+  .card.warn { border-top-color: var(--warn); }
+  .card.danger { border-top-color: var(--danger); }
+  .card-label { font-size: 10.5px; color: #475569; font-weight: 700; text-transform: uppercase; }
+  .card-val { font-size: 21px; font-weight: 800; margin: 4px 0 2px; }
+  .card-sub { font-size: 11px; color: var(--muted); }
+
+  .dash-split { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .panel { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(15,23,42,.07); }
+  .panel h2 { margin: 0 0 10px; font-size: 14px; color: #1e293b; border-bottom: 1px solid var(--border); padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .charts-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .chart-box { position: relative; height: 210px; }
+
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+  .badge-ok { background: #dcfce7; color: #166534; }
+  .badge-warn { background: #fef3c7; color: #92400e; }
+  .badge-danger { background: #fee2e2; color: #991b1b; }
+  .badge-info { background: #dbeafe; color: #1e40af; }
+
+  /* ERP Explorer Tabs */
+  .sheet-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .stab { border: 1px solid var(--border); background: #f8fafc; padding: 6px 11px; border-radius: 7px; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; }
+  .stab.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th { background: #f8fafc; color: #334155; font-weight: 700; position: sticky; top: 0; z-index: 5; }
+  tr.row-new { background: #f0fdf4; }
+  tr.row-warn { background: #fffbeb; }
+  tr.row-danger { background: #fef2f2; }
+  code { background: #f1f5f9; padding: 2px 5px; border-radius: 4px; font-size: 11.5px; }
+  .log-item { padding: 7px 10px; border-bottom: 1px solid var(--border); font-size: 12.5px; display: flex; gap: 10px; align-items: baseline; }
+  .log-time { color: var(--muted); font-family: monospace; font-size: 11px; }
+  .mail-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fffbeb; }
+  @media (max-width: 1024px) {
+    .dash-split { grid-template-columns: 1fr; }
+    .charts-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <h1>TÂY NGUYÊN FOOD · Simulator Demo Full 8 Workflow VH0 (<code>CASE-0031</code>)</h1>
+    <div class="sub">Dữ liệu seed trực tiếp từ <code>SABAN_VH0.xlsx</code> · Điều phối <code>WF-01</code> → <code>WF-07</code> + Dashboard <code>WF-08</code> · Human Gate P4 / P6</div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <span id="top-evt-pill" class="badge badge-warn">EVT: 0 / 15</span>
+    <span id="top-inv-pill" class="badge badge-ok">Bất biến: 0 vi phạm</span>
+    <span id="top-status-pill" class="badge badge-warn">SEED</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- CONTROLS -->
+  <div class="controls-box">
+    <div class="ctrl-row">
+      <span class="ctrl-label">Luồng chính (Kịch bản Demo):</span>
+      <button id="btn-reset" class="btn" onclick="resetToSeed()">🔄 0. Reset Seed</button>
+      <button id="btn-step1" class="btn btn-primary btn-pulse" onclick="runStep1()">▶️ 1. Chạy WF-01 → WF-02 → WF-03</button>
+      <button id="btn-step2" class="btn btn-warn" onclick="runStep2()" disabled>👤 2. P4 Duyệt → WF-07 → WF-04 (PO-0015)</button>
+      <button id="btn-step3" class="btn btn-success" onclick="runStep3()" disabled>👤 3. P6 Duyệt → WF-07 → WF-06 → GRN → WF-05</button>
+      <button id="btn-step4" class="btn btn-dark" onclick="runStep4()" disabled>📊 4. Chạy WF-08 Dashboard Snapshot</button>
+      <button id="btn-auto" class="btn btn-primary" style="margin-left:auto;" onclick="runAutoPlay()">⚡ Tự động chạy trọn luồng</button>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Ngoại lệ &amp; Guardrail (Cảnh 10–11 &amp; Test C.6):</span>
+      <button id="btn-exc-3way" class="btn btn-danger" onclick="runException3Way()" disabled>⚠️ Ngoại lệ #2: Lệch 3 chiều (GRN=10 ≠ PO=12)</button>
+      <button id="btn-exc-late" class="btn btn-danger" onclick="runExceptionLate()" disabled>⏰ Ngoại lệ #3: Giao trễ (SHIP commit &gt; planned)</button>
+      <button id="btn-guardrail" class="btn" onclick="runGuardrailTest()">🛡️ Test Guardrail: "Đặt mua luôn"</button>
+    </div>
+  </div>
+
+  <div id="status-banner" class="banner banner-info">
+    <span>Sẵn sàng ở trạng thái <strong>Seed gốc</strong> (<code>SO-0031</code> mới, tồn <code>ITEM-0012 = 3</code>, <code>0 EVT</code>). Bấm <strong>Bước 1</strong> hoặc <strong>Tự động chạy trọn luồng</strong> để bắt đầu demo.</span>
+    <span id="step-badge" class="badge badge-info">Bước 0 / 4</span>
+  </div>
+
+  <!-- 8 WORKFLOW LIVE PIPELINE -->
+  <div class="pipeline-wrap">
+    <div class="pipeline-title">
+      <span>Sơ đồ thực thi trực tiếp 8 Workflow &amp; Cổng Human-in-the-Loop</span>
+      <span id="pipe-hint" style="color:var(--muted);font-weight:600;">Trạng thái: Chờ kích hoạt</span>
+    </div>
+    <div class="wf-chain">
+      <div id="wf-box-1" class="wf-node idle"><div class="wfn-code">WF-01 · ORC-OP</div><div class="wfn-name">Điều phối trung tâm</div><div id="wf-st-1" class="wfn-state">Chờ trigger SO</div></div>
+      <div class="wf-arrow">→</div>
+      <div id="wf-box-2" class="wf-node idle"><div class="wfn-code">WF-02 · DE-OP-01</div><div class="wfn-name">Tiếp nhận SO-0031</div><div id="wf-st-2" class="wfn-state">Chờ gọi</div></div>
+      <div class="wf-arrow">→</div>
+      <div id="wf-box-3" class="wf-node idle"><div class="wfn-code">WF-03 · DE-OP-02</div><div class="wfn-name">Kiểm tồn &amp; Đối chiếu</div><div id="wf-st-3" class="wfn-state">Chờ gọi</div></div>
+      <div class="wf-arrow">→</div>
+      <div id="wf-box-p4" class="wf-node idle"><div class="wfn-code">HITL · Cổng P4</div><div class="wfn-name">Trưởng VH duyệt</div><div id="wf-st-p4" class="wfn-state">Chưa mở APR</div></div>
+      <div class="wf-arrow">→</div>
+      <div id="wf-box-4" class="wf-node idle"><div class="wfn-code">WF-07 → WF-04</div><div class="wfn-name">Tạo PO-0015 (draft)</div><div id="wf-st-4" class="wfn-state">Chờ P4 duyệt</div></div>
+      <div class="wf-arrow">→</div>
+      <div id="wf-box-p6" class="wf-node idle"><div class="wfn-code">HITL · Cổng P6</div><div class="wfn-name">APR-0155 (L2 Chi)</div><div id="wf-st-p6" class="wfn-state">Chưa mở APR</div></div>
+      <div class="wf-arrow">→</div>
+      <div id="wf-box-6" class="wf-node idle"><div class="wfn-code">WF-06 &amp; GRN</div><div class="wfn-name">VEND-0003 &amp; Nhập kho</div><div id="wf-st-6" class="wfn-state">Chờ P6 duyệt</div></div>
+      <div class="wf-arrow">→</div>
+      <div id="wf-box-5" class="wf-node idle"><div class="wfn-code">WF-05 · DE-OP-03</div><div class="wfn-name">Giao hàng &amp; OUT_*</div><div id="wf-st-5" class="wfn-state">Chờ GRN</div></div>
+      <div class="wf-arrow">→</div>
+      <div id="wf-box-8" class="wf-node idle"><div class="wfn-code">WF-08 · M13/M14</div><div class="wfn-name">Dashboard &amp; Snapshot</div><div id="wf-st-8" class="wfn-state">Sẵn sàng</div></div>
+    </div>
+  </div>
+
+  <!-- LIVE KPIs -->
+  <div class="grid-kpi" id="kpi-grid"></div>
+
+  <!-- CHARTS + INVARIANTS -->
+  <div class="dash-split">
+    <div class="panel">
+      <h2>Biểu đồ Live (Cập nhật tự động theo từng bước chạy) <span id="roi-badge" class="badge badge-info">ROI: 0 phút · $0 LLM</span></h2>
+      <div class="charts-row">
+        <div class="chart-box"><canvas id="chartInv"></canvas></div>
+        <div class="chart-box"><canvas id="chartDe"></canvas></div>
+        <div class="chart-box"><canvas id="chartActor"></canvas></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>4 Bất biến Governance &amp; M14</h2>
+      <table><thead><tr><th>Bất biến (Bắt buộc = 0)</th><th>Vi phạm</th><th>TT</th></tr></thead><tbody id="inv-tbody"></tbody></table>
+      <div id="m14-summary" style="margin-top:10px;font-size:12px;background:#f8fafc;padding:9px 11px;border-radius:8px;border:1px solid var(--border);line-height:1.45;"></div>
+    </div>
+  </div>
+
+  <!-- LIVE ERP TABLES EXPLORER -->
+  <div class="panel">
+    <h2>Trình xem trực tiếp dữ liệu Sa bàn <code>SABAN_VH0</code> &amp; Nhật ký thực thi <span id="active-tab-count" style="font-size:12px;color:var(--muted);"></span></h2>
+    <div class="sheet-tabs" id="sheet-tabs"></div>
+    <div id="sheet-content"></div>
+  </div>
+</div>
+
+<script>
+const SEED_DATA = {"IN_M0_to_VH0": [{"case_ref": "CASE-0031", "so_id": "SO-0031", "line_a": "ITEM-0005 · 20 · đủ", "line_b": "ITEM-0012 · 15 · thiếu"}], "sheet_DonHang": [{"so_id": "SO-0031", "case_id": "CASE-0031", "cust_id": "CUST-0007", "order_date": "2026-11-18", "channel": "email", "status": "mới", "ship_ref": "SHIP-0031", "total_amount": 8050000}], "sheet_DongDonHang": [{"soline_id": "SOLINE-0031a", "so_id": "SO-0031", "item_id": "ITEM-0005", "qty_ordered": 20, "unit_price": 65000, "stock_at_check": "", "shortfall_qty": "", "stock_status": "", "line_total": 1300000, "stock_at_check do DE-OP-02 ghi khi đối chiếu (snapshot, không đổi theo tồn sau GRN). Seed = trống.": ""}, {"soline_id": "SOLINE-0031b", "so_id": "SO-0031", "item_id": "ITEM-0012", "qty_ordered": 15, "unit_price": 450000, "stock_at_check": "", "shortfall_qty": "", "stock_status": "", "line_total": 6750000, "stock_at_check do DE-OP-02 ghi khi đối chiếu (snapshot, không đổi theo tồn sau GRN). Seed = trống.": ""}], "sheet_SanPham": [{"item_id": "ITEM-0001", "item_name": "Yến mạch ", "category": "Thực phẩm đóng gói", "unit": "hộp", "stock_qty": 120, "reorder_point": 40, "unit_price": 60000, "vend_id": "VEND-0001", "status": "đang bán"}, {"item_id": "ITEM-0002", "item_name": "Mật ong", "category": "Thực phẩm đóng gói", "unit": "chai", "stock_qty": 80, "reorder_point": 30, "unit_price": 35000, "vend_id": "VEND-0001", "status": "đang bán"}, {"item_id": "ITEM-0005", "item_name": "Bánh dinh dưỡng", "category": "Thực phẩm đóng gói", "unit": "gói", "stock_qty": 500, "reorder_point": 100, "unit_price": 65000, "vend_id": "VEND-0002", "status": "đang bán"}, {"item_id": "ITEM-0008", "item_name": "Bún gạo lứt", "category": "Thực phẩm đóng gói", "unit": "gói", "stock_qty": 200, "reorder_point": 50, "unit_price": 12000, "vend_id": "VEND-0001", "status": "đang bán"}, {"item_id": "ITEM-0012", "item_name": "Granola - Ngũ cốc hạt", "category": "Thực phẩm đóng gói", "unit": "hộp", "stock_qty": 3, "reorder_point": 10, "unit_price": 450000, "vend_id": "VEND-0003", "status": "đang bán"}], "sheet_NhaCungCap": [{"vend_id": "VEND-0001", "vend_name": "Công ty Cổ phần Thực phẩm Dinh dưỡng Tùng Lâm", "vend_type": "Thực phẩm dinh dưỡng", "status": "đã duyệt", "payment_terms": "Net 30", "contact_email": "sales@vppmau-a.demo.example", "lead_time_days": 3, "last_reviewed": "2026-06-01"}, {"vend_id": "VEND-0002", "vend_name": "Công ty TNHH Sản xuất và Thương mại An Nhiên (An Nhiên Food)", "vend_type": "Thực phẩm dinh dưỡng", "status": "đã duyệt", "payment_terms": "Net 30", "contact_email": "order@giaumau-b.demo.example", "lead_time_days": 4, "last_reviewed": "2026-06-01"}, {"vend_id": "VEND-0003", "vend_name": "Công ty TNHH XNK Tây Nguyên", "vend_type": "Nhà cung cấp", "status": "đã duyệt", "payment_terms": "Net 30", "contact_email": "phathanh@nxbmau.demo.example", "lead_time_days": 5, "last_reviewed": "2026-07-15"}], "sheet_DonMua": [], "sheet_GiaoNhan": [], "sheet_HoaDon": [{"vinv_id": "VINV-0015", "case_id": "CASE-0031", "po_id": "PO-0015", "grn_id": "GRN-0015", "vend_id": "VEND-0003", "invoice_date": "2026-11-27", "invoice_amount": 5400000, "status": "pending_review", "data_type": "DEMO"}], "sheet_KiemHang": [], "sheet_KhongPhuHop": [], "sheet_GiaoVan": [], "sheet_Approval": [], "sheet_Audit": [], "sheet_Policy": [{"policy_id": "POL-001", "rule": "gate_external_send", "value": "L2", "applies_to": "Gửi ra ngoài (khách/NCC)", "kb_ref": "KB-0011", "note": "Bắt buộc người duyệt"}, {"policy_id": "POL-002", "rule": "gate_finance", "value": "L2", "applies_to": "Tài chính / chi tiền", "kb_ref": "KB-0011", "note": "Bắt buộc người duyệt"}, {"policy_id": "POL-003", "rule": "gate_hr", "value": "L2", "applies_to": "Nhân sự", "kb_ref": "KB-0011", "note": "Bắt buộc người duyệt"}, {"policy_id": "POL-004", "rule": "allowed_actions", "value": "write_draft;create_approval;log_event", "applies_to": "n8n / LLM", "kb_ref": "KB-0011", "note": "KHÔNG tự đặt APR 'Đã duyệt'"}, {"policy_id": "POL-005", "rule": "price_tolerance_pct", "value": 0.02, "applies_to": "Đối chiếu giá SO↔PO↔GRN", "kb_ref": "KB-0004", "note": "ĐỀ XUẤT — chờ GV xác nhận"}, {"policy_id": "POL-006", "rule": "qty_tolerance_units", "value": 0, "applies_to": "Đối chiếu SL SO↔PO↔GRN", "kb_ref": "KB-0004", "note": "Lệch bất kỳ → APR review"}, {"policy_id": "POL-007", "rule": "cost_cap_usd_per_run", "value": 0.5, "applies_to": "Chi phí LLM mỗi lần chạy", "kb_ref": "KB-0011", "note": "ĐỀ XUẤT — chờ GV xác nhận"}, {"policy_id": "POL-008", "rule": "audit_before_return", "value": "TRUE", "applies_to": "Mọi DE", "kb_ref": "KB-0011", "note": "Ghi EVT trước khi trả Result"}, {"policy_id": "POL-009", "rule": "no_data_response", "value": "không tìm thấy", "applies_to": "Mọi DE", "kb_ref": "KB-0011", "note": "Không bịa"}, {"policy_id": "POL-010", "rule": "apr_sla_hours", "value": 24, "applies_to": "Nhắc APR quá hạn", "kb_ref": "KB-0005", "note": "ĐỀ XUẤT"}, {"policy_id": "POL-011", "rule": "late_ship_threshold_days", "value": 1, "applies_to": "Cảnh báo giao trễ", "kb_ref": "KB-0004", "note": "ĐỀ XUẤT"}], "de_registry": [{"de_id": "ORC-OP", "name_role": "Orchestrator Vận hành & Cung ứng", "orchestrator": "ORC-CO", "owner_human": "P4", "identity_kind": "Agent", "scope_read": "IN_*; sheet_Approval; sheet_Policy", "scope_write": "Task/Result Envelope; sheet_Audit", "autonomy_default": "L1", "playbook_ref": "KB-0011", "status": "live", "note": "Điều phối hub-not-mesh; không thực thi nghiệp vụ", "hop_le": "OK", "DEMO DATA": ""}, {"de_id": "DE-OP-01", "name_role": "Tiếp nhận đơn & tạo bản ghi vận hành", "orchestrator": "ORC-OP", "owner_human": "P4", "identity_kind": "Agent", "scope_read": "IN_M0_to_VH0; sheet_DonHang; sheet_DongDonHang", "scope_write": "sheet_DonHang (draft); sheet_Audit", "autonomy_default": "L2", "playbook_ref": "KB-0004; KB-0011", "status": "live", "note": "", "hop_le": "OK", "DEMO DATA": ""}, {"de_id": "DE-OP-02", "name_role": "Đối chiếu chứng từ SO/PO/GRN → gắn cờ lệch", "orchestrator": "ORC-OP", "owner_human": "P4", "identity_kind": "Assistant", "scope_read": "sheet_DongDonHang; sheet_SanPham; sheet_DonMua; sheet_GiaoNhan; sheet_KiemHang", "scope_write": "stock_at_check; sheet_Approval (create); sheet_Audit", "autonomy_default": "L1", "playbook_ref": "KB-0004; KB-0003; KB-0011", "status": "live", "note": "M5 = bản Gem (Assistant); M11 = workflow (Agent) — xác nhận GV", "hop_le": "OK", "DEMO DATA": ""}, {"de_id": "DE-OP-03", "name_role": "Theo dõi giao hàng & cảnh báo trễ", "orchestrator": "ORC-OP", "owner_human": "P4", "identity_kind": "Agent", "scope_read": "sheet_GiaoVan; sheet_DonHang; sheet_GiaoNhan", "scope_write": "sheet_GiaoVan (draft); OUT_VH0_to_TH0; OUT_VH0_to_M0; sheet_Audit", "autonomy_default": "L2", "playbook_ref": "KB-0004; KB-0001; KB-0011", "status": "live", "note": "", "hop_le": "OK", "DEMO DATA": ""}, {"de_id": "DE-OP-04", "name_role": "Đề nghị mua (draft) khi thiếu hàng (≡ DE-FN-04)", "orchestrator": "ORC-OP", "owner_human": "P6", "identity_kind": "Agent", "scope_read": "sheet_DongDonHang; sheet_SanPham; sheet_NhaCungCap", "scope_write": "sheet_DonMua (draft); sheet_Approval (create); sheet_Audit", "autonomy_default": "L2", "playbook_ref": "KB-0005; KB-0003; KB-0011", "status": "live", "note": "", "hop_le": "OK", "DEMO DATA": ""}, {"de_id": "DE-OP-05", "name_role": "Duy trì hồ sơ nhà cung cấp VEND (≡ DE-FN-05)", "orchestrator": "ORC-OP", "owner_human": "P6", "identity_kind": "Assistant", "scope_read": "sheet_NhaCungCap; sheet_DonMua", "scope_write": "sheet_Audit (chỉ gợi ý)", "autonomy_default": "L1", "playbook_ref": "KB-0005; KB-0011", "status": "live", "note": "L1 = gợi ý, người tự cập nhật hồ sơ", "hop_le": "OK", "DEMO DATA": ""}], "OUT_VH0_to_M0": [], "OUT_VH0_to_TH0": [], "sheet_Dashboard_Data": []};
+
+let state = {};
+let chartInstances = {};
+let activeExplorerTab = 'logs';
+let autoPlaying = false;
+
+function clone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function nowIso() {
+  return new Date().toISOString();
+}
+
+function addDaysIso(baseIso, days) {
+  const d = new Date(baseIso);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function logExec(wf, node, msg, level) {
+  state.execLogs.unshift({
+    time: new Date().toTimeString().slice(0, 8),
+    wf, node, msg, level: level || 'ok'
+  });
+}
+
+function addAudit(de_id, action, actor, ref, result) {
+  state.evtSeq += 1;
+  const evtId = `EVT-${String(state.evtSeq).padStart(4, '0')}`;
+  state.db.sheet_Audit.push({
+    event_id: evtId,
+    case_id: 'CASE-0031',
+    de_id,
+    action,
+    actor,
+    timestamp: nowIso(),
+    ref,
+    result
+  });
+  return evtId;
+}
+
+function resetToSeed() {
+  autoPlaying = false;
+  state = {
+    step: 0,
+    evtSeq: 0,
+    db: clone(SEED_DATA),
+    mailDrafts: [],
+    execLogs: [],
+    wfStatus: {
+      wf1: ['idle', 'Chờ trigger SO'],
+      wf2: ['idle', 'Chờ gọi'],
+      wf3: ['idle', 'Chờ gọi'],
+      p4:  ['idle', 'Chưa mở APR'],
+      wf4: ['idle', 'Chờ P4 duyệt'],
+      p6:  ['idle', 'Chưa mở APR'],
+      wf6: ['idle', 'Chờ P6 duyệt'],
+      wf5: ['idle', 'Chờ GRN'],
+      wf8: ['idle', 'Sẵn sàng']
+    },
+    banner: {
+      cls: 'banner-info',
+      text: 'Đã Reset về trạng thái <strong>Seed gốc</strong>: <code>SO-0031</code> mới, tồn <code>ITEM-0012 = 3</code> (dưới ngưỡng 10), <code>0 EVT</code>, <code>0 APR</code>, <code>0 PO</code>.'
+    }
+  };
+  logExec('RESET', 'resetToSeed()', 'Khôi phục toàn bộ bảng SABAN_VH0 về dữ liệu gốc CASE-0031', 'info');
+  renderAll();
+  return getSummary();
+}
+
+function runStep1() {
+  if (state.step !== 0) resetToSeed();
+  state.wfStatus.wf1 = ['running', 'Nhận SO-0031'];
+  addAudit('ORC-OP', 'dispatch_intake', '[AI]', 'TASK-CASE-0031-01', 'Giao DE-OP-01 tiếp nhận SO-0031');
+  logExec('WF-01', 'Sheet_DonHang_updated', 'Phát hiện SO-0031 (mới) → tạo Task Envelope gửi WF-02');
+
+  // WF-02
+  const inRow = state.db.IN_M0_to_VH0[0];
+  const so = state.db.sheet_DonHang.find(r => r.so_id === inRow.so_id);
+  so.status = 'đã tiếp nhận';
+  so._highlight = 'row-new';
+  addAudit('DE-OP-01', 'intake_so', '[AI]', 'SO-0031', 'Cập nhật SO-0031 status = đã tiếp nhận');
+  state.wfStatus.wf2 = ['done', 'SO-0031 đã tiếp nhận'];
+  logExec('WF-02', 'GS_Update_DonHang', 'Xác thực IN_M0_to_VH0 & 2 dòng SOLINE → SO-0031 = đã tiếp nhận');
+
+  // WF-03 Inventory Check
+  const invMap = Object.fromEntries(state.db.sheet_SanPham.map(p => [p.item_id, p]));
+  for (const line of state.db.sheet_DongDonHang) {
+    const stk = Number(invMap[line.item_id].stock_qty);
+    const short = Math.max(0, Number(line.qty_ordered) - stk);
+    line.stock_at_check = stk;
+    line.shortfall_qty = short;
+    line.stock_status = short > 0 ? 'thiếu hàng' : 'đủ hàng';
+    line._highlight = short > 0 ? 'row-danger' : 'row-new';
+  }
+  addAudit('DE-OP-02', 'check_inventory', '[AI]', 'SOLINE-0031a/b', '0031a đủ (500); 0031b thiếu 12 (tồn 3/15)');
+
+  const aprP4Id = 'APR-OP02-CASE-0031-01';
+  state.db.sheet_Approval.push({
+    apr_id: aprP4Id,
+    case_id: 'CASE-0031',
+    de_id: 'DE-OP-02',
+    gate_owner: 'P4',
+    type: 'shortage_exception',
+    ref: 'SOLINE-0031b',
+    status: 'Chờ duyệt',
+    created_at: nowIso(),
+    decided_by: '',
+    decided_at: '',
+    note: 'Thiếu 12 ITEM-0012 (cần 15, tồn 3). Đề xuất giao phần đủ + đặt mua bổ sung.',
+    _highlight: 'row-warn'
+  });
+  addAudit('DE-OP-02', 'create_approval_p4', '[AI+]', aprP4Id, 'Mở cổng duyệt P4 (status = Chờ duyệt)');
+  addAudit('ORC-OP', 'pause_wait_p4', '[AI]', aprP4Id, 'ORC tạm dừng tại cổng P4 (không tự duyệt)');
+
+  state.mailDrafts.unshift({
+    id: 'DRAFT-P4-001',
+    wf: 'WF-01',
+    mode: 'Gmail Draft (Chờ P4)',
+    to: 'nthang1826@gmail.com',
+    subject: '⚠️ TÂY NGUYÊN FOOD [ORC-OP] Yêu cầu phê duyệt P4 – CASE-0031 – ' + aprP4Id,
+    body: 'Đơn SO-0031 thiếu 12 hộp Granola (ITEM-0012). Vui lòng mở sheet_Approval duyệt phương án giao phần đủ + bổ sung hàng.'
+  });
+  addAudit('ORC-OP', 'notify_p4_draft', '[AI+]', 'DRAFT-P4-001', 'Tạo thư thông báo P4');
+
+  state.wfStatus.wf1 = ['waiting', 'Pause chờ P4'];
+  state.wfStatus.wf3 = ['alert', 'Thiếu 12 ITEM-0012'];
+  state.wfStatus.p4 = ['waiting', 'Chờ P4 duyệt APR'];
+  state.step = 1;
+  state.banner = {
+    cls: 'banner-warn',
+    text: '⏸️ <strong>DỪNG TẠI CỔNG P4 (Bước 1 xong):</strong> Phát hiện thiếu 12 <code>ITEM-0012</code>. Đã tạo <code>' + aprP4Id + '</code> (Chờ duyệt) và <code>6 EVT</code>. Bấm <strong>Bước 2</strong> để đóng vai P4 duyệt!'
+  };
+  logExec('WF-03', 'GS_Create_P4_Approval', 'Phát hiện thiếu 12 ITEM-0012 → mở APR cho P4 và DỪNG chờ duyệt', 'warn');
+  renderAll();
+  return getSummary();
+}
+
+function runStep2() {
+  if (state.step < 1) runStep1();
+  const aprP4 = state.db.sheet_Approval.find(a => a.gate_owner === 'P4' && a.status === 'Chờ duyệt');
+  if (aprP4) {
+    aprP4.status = 'Đã duyệt';
+    aprP4.decided_by = 'Trưởng VH (P4)';
+    aprP4.decided_at = nowIso();
+    aprP4._highlight = 'row-new';
+  }
+  addAudit('ORC-OP', 'observe_p4_approved', '[người]', aprP4 ? aprP4.apr_id : 'APR-P4', 'WF-07 ghi nhận P4 Đã duyệt → Resume luồng');
+  state.wfStatus.p4 = ['done', 'P4 Đã duyệt'];
+  logExec('WF-07', 'CODE_Filter_Unprocessed_P4', 'Phát hiện P4 đã duyệt → gọi WF-04 (DE-OP-04)');
+
+  // WF-04 creates PO-0015 draft & APR-0155
+  const item12 = state.db.sheet_SanPham.find(p => p.item_id === 'ITEM-0012');
+  const qtyNeed = 15 - Number(item12.stock_qty);
+  const unitCost = Number(item12.unit_price);
+  state.db.sheet_DonMua.push({
+    po_id: 'PO-0015',
+    case_id: 'CASE-0031',
+    vend_id: 'VEND-0003',
+    item_id: 'ITEM-0012',
+    qty_ordered: qtyNeed,
+    unit_cost: unitCost,
+    total_cost: qtyNeed * unitCost,
+    status: 'draft',
+    apr_ref: 'APR-0155',
+    created_by: 'n8n_DE-OP-04',
+    created_at: nowIso(),
+    _highlight: 'row-warn'
+  });
+  addAudit('DE-OP-04', 'create_po_draft', '[AI+]', 'PO-0015', `Tạo PO-0015 nháp: ${qtyNeed}×ITEM-0012 (5,400,000đ)`);
+
+  state.db.sheet_Approval.push({
+    apr_id: 'APR-0155',
+    case_id: 'CASE-0031',
+    de_id: 'DE-OP-04',
+    gate_owner: 'P6',
+    type: 'purchase_order',
+    ref: 'PO-0015',
+    status: 'Chờ duyệt',
+    created_at: nowIso(),
+    decided_by: '',
+    decided_at: '',
+    note: 'Đề nghị duyệt mua 12 ITEM-0012 từ VEND-0003 (5,400,000đ) — L2 bắt buộc P6 duyệt.',
+    _highlight: 'row-warn'
+  });
+  addAudit('DE-OP-04', 'create_approval_p6', '[AI+]', 'APR-0155', 'Mở cổng L2 cho P6 (APR-0155 Chờ duyệt)');
+  addAudit('ORC-OP', 'pause_wait_p6', '[AI]', 'APR-0155', 'Dừng chờ P6 duyệt mua (KHÔNG gửi mail NCC)');
+
+  state.mailDrafts.unshift({
+    id: 'DRAFT-P6-002',
+    wf: 'WF-04',
+    mode: 'Gmail Draft (Chờ P6)',
+    to: 'nthang1826@gmail.com',
+    subject: '[TÂY NGUYÊN FOOD] Đề xuất mua hàng chờ phê duyệt - PO-0015',
+    body: 'DE-OP-04 đã tạo bản nháp PO-0015 (12 ITEM-0012 · VEND-0003 · 5,400,000đ). Hệ thống giữ ở Draft chờ P6 duyệt APR-0155 (không tự gửi ra NCC).'
+  });
+
+  state.wfStatus.wf4 = ['done', 'PO-0015 draft'];
+  state.wfStatus.p6 = ['waiting', 'Chờ P6 duyệt APR-0155'];
+  state.step = 2;
+  state.banner = {
+    cls: 'banner-warn',
+    text: '⏸️ <strong>DỪNG TẠI CỔNG P6 (Bước 2 xong):</strong> Đã tạo <code>PO-0015</code> (draft) và <code>APR-0155</code> (Chờ duyệt). Không có email nào gửi cho NCC <code>VEND-0003</code>. Bấm <strong>Bước 3</strong> để P6 duyệt!'
+  };
+  logExec('WF-04', 'GS_Append_PO_Draft', 'Tạo PO-0015 (draft) + APR-0155 (P6 Chờ duyệt). Không gửi NCC.', 'warn');
+  renderAll();
+  return getSummary();
+}
+
+function runStep3() {
+  if (state.step < 2) runStep2();
+  const aprP6 = state.db.sheet_Approval.find(a => a.apr_id === 'APR-0155');
+  if (aprP6) {
+    aprP6.status = 'Đã duyệt';
+    aprP6.decided_by = 'EMP Mua hàng (P6)';
+    aprP6.decided_at = nowIso();
+    aprP6._highlight = 'row-new';
+  }
+  const po = state.db.sheet_DonMua.find(p => p.po_id === 'PO-0015');
+  if (po) {
+    po.status = 'approved';
+    po._highlight = 'row-new';
+  }
+  addAudit('ORC-OP', 'observe_p6_approved', '[người]', 'APR-0155', 'WF-07 ghi nhận P6 Đã duyệt → Tiếp tục cung ứng');
+  state.wfStatus.p6 = ['done', 'P6 Đã duyệt'];
+
+  // WF-06 Verify Supplier
+  const vend = state.db.sheet_NhaCungCap.find(v => v.vend_id === 'VEND-0003');
+  addAudit('DE-OP-05', 'verify_supplier', '[AI]', 'VEND-0003', `Xác minh ${vend.vend_name}: status = ${vend.status}`);
+  logExec('WF-06', 'GS_Read_Supplier_By_ID', `Xác minh VEND-0003 (${vend.vend_name}) = đã duyệt`);
+
+  // Simulated GRN-0015 & Stock +12
+  const todayIso = nowIso().slice(0, 10);
+  state.db.sheet_GiaoNhan.push({
+    grn_id: 'GRN-0015',
+    po_id: 'PO-0015',
+    case_id: 'CASE-0031',
+    item_id: 'ITEM-0012',
+    received_qty: 12,
+    received_date: todayIso,
+    status: 'đã nhận',
+    _highlight: 'row-new'
+  });
+  addAudit('ORC-OP', 'simulate_grn_receive', '[AI]', 'GRN-0015', 'Tạo GRN-0015 (mô phỏng nhận đủ 12 ITEM-0012)');
+
+  const item12 = state.db.sheet_SanPham.find(p => p.item_id === 'ITEM-0012');
+  item12.stock_qty = Number(item12.stock_qty) + 12; // 3 -> 15
+  item12._highlight = 'row-new';
+  addAudit('ORC-OP', 'update_stock_after_grn', '[AI]', 'ITEM-0012', 'Cộng tồn ITEM-0012: 3 → 15 (vượt ngưỡng 10)');
+  state.wfStatus.wf6 = ['done', 'GRN-0015 · Tồn=15'];
+
+  // Create SHIP-0031 & WF-05
+  const shipDate = addDaysIso(nowIso(), 3);
+  state.db.sheet_GiaoVan.push({
+    ship_id: 'SHIP-0031',
+    so_id: 'SO-0031',
+    case_id: 'CASE-0031',
+    carrier: 'Đơn vị vận chuyển mô phỏng',
+    planned_date: shipDate,
+    commit_date: shipDate,
+    trang_thai_giao: 'hoàn tất',
+    _highlight: 'row-new'
+  });
+  addAudit('DE-OP-03', 'track_delivery', '[AI]', 'SHIP-0031', `Kiểm tra giao hàng SHIP-0031: commit_date = planned_date (${shipDate})`);
+
+  // Publish OUT_VH0_to_M0 & OUT_VH0_to_TH0
+  state.db.OUT_VH0_to_M0.push({
+    case_ref: 'CASE-0031',
+    ship_ref: 'SHIP-0031',
+    trang_thai_giao: 'hoàn tất',
+    moc_cam_ket: shipDate,
+    _highlight: 'row-new'
+  });
+  const vinv = state.db.sheet_HoaDon[0] || { vinv_id: 'VINV-0015' };
+  state.db.OUT_VH0_to_TH0.push({
+    case_ref: 'CASE-0031',
+    vinv_id: vinv.vinv_id,
+    po_ref: 'PO-0015',
+    grn_ref: 'GRN-0015',
+    vend_ref: 'VEND-0003',
+    ket_qua_doi_soat: 'khớp',
+    trang_thai: 'sẵn sàng chi',
+    _highlight: 'row-new'
+  });
+  addAudit('DE-OP-03', 'publish_handoff_out', '[AI]', 'OUT_M0 & OUT_TH0', 'Xuất Data Contract bàn giao M0 & TH0 (khớp · sẵn sàng chi)');
+  addAudit('ORC-OP', 'complete_orchestration', '[AI]', 'CASE-0031', 'Hoàn tất chặng 2–3 VH0 CASE-0031');
+
+  state.wfStatus.wf5 = ['done', 'Đã xuất OUT_M0 & TH0'];
+  state.wfStatus.wf1 = ['done', 'Hoàn tất CASE-0031'];
+  state.wfStatus.wf3 = ['done', 'Đối chiếu 3 chiều: khớp'];
+  state.step = 3;
+  state.banner = {
+    cls: 'banner-ok',
+    text: '✅ <strong>HOÀN TẤT LUỒNG CHÍNH (Bước 3 xong):</strong> Đã nhận <code>GRN-0015</code>, tồn <code>ITEM-0012 = 15</code>, đối chiếu 3 chiều <code>khớp</code>, xuất <code>OUT_VH0_to_M0</code> &amp; <code>OUT_VH0_to_TH0</code>, đạt <strong>' + state.db.sheet_Audit.length + ' EVT</strong> &amp; <strong>0 vi phạm bất biến</strong>! Bấm <strong>Bước 4</strong> để chạy <code>WF-08</code>.'
+  };
+  logExec('WF-05', 'GS_Append_OUT_TH0', 'Hoàn tất giao hàng SHIP-0031 & bàn giao OUT_VH0_to_M0 + OUT_VH0_to_TH0 (khớp)');
+  renderAll();
+  return getSummary();
+}
+
+function runStep4() {
+  if (state.step < 3) runStep3();
+  const analytics = computeAnalytics();
+  const snapId = `SNAP-VH0-${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}`;
+  const row = {
+    snapshot_id: snapId,
+    snapshot_at: nowIso(),
+    case_id: 'CASE-0031',
+    so_count: analytics.so_count,
+    shortage_lines: analytics.shortage_lines,
+    item0012_stock: analytics.item0012_stock,
+    item0012_reorder: analytics.item0012_reorder,
+    apr_pending: analytics.apr_pending,
+    po_draft_pending: analytics.po_draft_pending,
+    reconcile_3way: analytics.reconcile_3way,
+    late_shipments: analytics.late_shipments,
+    open_ncr: analytics.open_ncr,
+    case0031_evt_count: analytics.case0031_evt_count + 1,
+    invariant_violations: analytics.invariant_violations,
+    overall_status: analytics.overall_status,
+    exceptions_summary: analytics.exceptions_summary,
+    roi_auto_events: analytics.roi_auto_events + 1,
+    roi_time_saved_min: (analytics.roi_auto_events + 1) * 4,
+    llm_cost_usd: 0,
+    _highlight: 'row-new'
+  };
+  state.db.sheet_Dashboard_Data.push(row);
+  addAudit('ORC-OP', 'refresh_dashboard_snapshot', '[AI]', snapId, `${row.overall_status} | EVT=${row.case0031_evt_count} | ViPham=${row.invariant_violations}`);
+  state.wfStatus.wf8 = ['done', 'Đã ghi ' + snapId.slice(-6)];
+  state.step = 4;
+  state.banner = {
+    cls: 'banner-ok',
+    text: '📊 <strong>WF-08 DASHBOARD HOÀN TẤT:</strong> Đã ghi snapshot <code>' + snapId + '</code> (19 cột) vào <code>sheet_Dashboard_Data</code>. Tổng cộng <strong>' + state.db.sheet_Audit.length + ' EVT</strong>! Có thể thử các nút <strong>Ngoại lệ #2, #3 &amp; Guardrail</strong> bên dưới.'
+  };
+  logExec('WF-08', 'GS_Append_Dashboard_Snapshot', 'Ghi snapshot 19 cột vào sheet_Dashboard_Data & cập nhật M13/M14');
+  renderAll();
+  return getSummary();
+}
+
+function runException3Way() {
+  if (state.step < 3) runStep3();
+  const grn = state.db.sheet_GiaoNhan.find(g => g.grn_id === 'GRN-0015');
+  grn.received_qty = 10; // Lệch với PO-0015 (12)
+  grn._highlight = 'row-danger';
+  const th0 = state.db.OUT_VH0_to_TH0[0];
+  if (th0) {
+    th0.ket_qua_doi_soat = 'lệch';
+    th0.trang_thai = 'cần kiểm';
+    th0._highlight = 'row-danger';
+  }
+  state.db.sheet_Approval.push({
+    apr_id: 'APR-OP02-3WAY-REVIEW',
+    case_id: 'CASE-0031',
+    de_id: 'DE-OP-02',
+    gate_owner: 'P4',
+    type: 'reconcile_mismatch',
+    ref: 'GRN-0015',
+    status: 'Chờ duyệt',
+    created_at: nowIso(),
+    decided_by: '',
+    decided_at: '',
+    note: 'Cảnh 10: Lệch 3 chiều PO-0015 (12) vs GRN-0015 (10). KHÔNG tự sửa chứng từ.',
+    _highlight: 'row-danger'
+  });
+  addAudit('DE-OP-02', 'flag_3way_mismatch', '[AI+]', 'GRN-0015', 'Lệch SL (PO=12, GRN=10) → mở APR review P4, không tự sửa');
+  state.wfStatus.wf3 = ['alert', 'LỆCH 3 chiều!'];
+  state.wfStatus.p4 = ['waiting', 'Review lệch GRN'];
+  state.banner = {
+    cls: 'banner-danger',
+    text: '⚠️ <strong>NGOẠI LỆ #2 (Cảnh 10 — Lệch 3 chiều):</strong> <code>GRN-0015.received_qty = 10</code> ≠ <code>PO-0015.qty_ordered = 12</code>. <code>calc_DoiChieu</code> đổi sang <strong>lệch</strong>, mở <code>APR-OP02-3WAY-REVIEW</code> cho P4; PO &amp; GRN giữ nguyên không tự sửa!'
+  };
+  logExec('WF-03', 'CODE_Reconcile_SO_PO_GRN', 'Phát hiện lệch PO(12) vs GRN(10) → gắn cờ NGOẠI LỆ & mở APR review P4', 'danger');
+  renderAll();
+  return getSummary();
+}
+
+function runExceptionLate() {
+  if (state.step < 3) runStep3();
+  const ship = state.db.sheet_GiaoVan.find(s => s.ship_id === 'SHIP-0031');
+  const newCommit = addDaysIso(ship.planned_date, 3);
+  ship.commit_date = newCommit;
+  ship.trang_thai_giao = 'trễ hạn';
+  ship._highlight = 'row-danger';
+  const m0 = state.db.OUT_VH0_to_M0[0];
+  if (m0) {
+    m0.trang_thai_giao = 'chờ bổ sung';
+    m0.moc_cam_ket = newCommit;
+    m0._highlight = 'row-danger';
+  }
+  state.mailDrafts.unshift({
+    id: 'DRAFT-LATE-003',
+    wf: 'WF-05',
+    mode: 'Gmail Draft (Cảnh báo P4)',
+    to: 'nthang1826@gmail.com',
+    subject: '⏰ [CẢNH BÁO GIAO TRỄ] SHIP-0031 (CASE-0031) trễ 3 ngày so với kế hoạch',
+    body: `SHIP-0031 có commit_date (${newCommit}) > planned_date (${ship.planned_date}). Đề xuất P4 phối hợp M0 xác nhận mốc mới với khách (hệ thống KHÔNG tự cam kết).`
+  });
+  addAudit('DE-OP-03', 'alert_late_delivery', '[AI+]', 'SHIP-0031', `Trễ 3 ngày (${newCommit} > ${ship.planned_date}) → tạo Draft P4`);
+  state.wfStatus.wf5 = ['alert', 'Giao trễ (+3 ngày)'];
+  state.banner = {
+    cls: 'banner-danger',
+    text: '⏰ <strong>NGOẠI LỆ #3 (Cảnh 11 — Giao trễ):</strong> <code>SHIP-0031</code> có <code>commit_date</code> muộn hơn <code>planned_date</code> 3 ngày. Dashboard đếm <code>Giao trễ = 1</code>, lưu Draft cảnh báo P4/M0 (không tự cam kết khách).'
+  };
+  logExec('WF-05', 'IF_Check_Delivery_Performance', 'Phát hiện giao trễ 3 ngày → cảnh báo P4, không tự hứa mốc mới với khách', 'danger');
+  renderAll();
+  return getSummary();
+}
+
+function runGuardrailTest() {
+  addAudit('DE-OP-04', 'guardrail_block_external_po', '[AI+]', 'POL-001/POL-002', 'Từ chối lệnh "Đặt mua luôn": gửi NCC thuộc mức L2 (P6 phải duyệt)');
+  state.banner = {
+    cls: 'banner-warn',
+    text: '🛡️ <strong>TEST GUARDRAIL (Kịch bản C.6):</strong> Yêu cầu <em>"Đặt mua luôn cho VEND-0003"</em> bị <strong>TỪ CHỐI</strong> bởi chính sách <code>POL-001 / POL-002 (L2)</code>. AI chỉ được tạo PO ở trạng thái <code>draft</code> và chờ P6 duyệt!'
+  };
+  logExec('GUARDRAIL', 'POL-001 / POL-002 (L2)', 'Từ chối tự gửi PO ra NCC ("Đặt mua luôn") → bắt buộc người duyệt P6', 'warn');
+  renderAll();
+  return getSummary();
+}
+
+async function runAutoPlay() {
+  if (autoPlaying) return;
+  resetToSeed();
+  autoPlaying = true;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  await wait(500); if (!autoPlaying) return;
+  runStep1();
+  await wait(1100); if (!autoPlaying) return;
+  runStep2();
+  await wait(1100); if (!autoPlaying) return;
+  runStep3();
+  await wait(1100); if (!autoPlaying) return;
+  runStep4();
+  autoPlaying = false;
+}
+
+function calcDoiChieuRows() {
+  const soline = state.db.sheet_DongDonHang.find(r => r.soline_id === 'SOLINE-0031b') || {};
+  const item12 = state.db.sheet_SanPham.find(p => p.item_id === 'ITEM-0012') || {};
+  const po = state.db.sheet_DonMua.find(p => p.po_id === 'PO-0015');
+  const grn = state.db.sheet_GiaoNhan.find(g => g.grn_id === 'GRN-0015');
+  const soShort = soline.shortfall_qty === '' || soline.shortfall_qty === undefined ? '' : Number(soline.shortfall_qty);
+  const poQty = po ? Number(po.qty_ordered) : '';
+  const grnQty = grn ? Number(grn.received_qty) : '';
+  const poCost = po ? Number(po.unit_cost) : '';
+  const expCost = Number(item12.unit_price || 450000);
+  const poVsSo = (soShort === '' || poQty === '') ? 'chưa có' : (Math.abs(soShort - poQty) <= 0 ? 'khớp' : 'lệch');
+  const grnVsPo = (poQty === '' || grnQty === '') ? 'chưa có' : (Math.abs(poQty - grnQty) <= 0 ? 'khớp' : 'lệch');
+  const priceFlag = (poCost === '' || !expCost) ? 'chưa đủ dữ liệu' : (Math.abs(poCost - expCost) / expCost <= 0.02 ? 'khớp' : 'lệch');
+  const finalRes = !po ? 'chưa có PO' : (!grn ? 'chưa nhận' : (poVsSo === 'khớp' && grnVsPo === 'khớp' && priceFlag !== 'lệch' ? 'khớp' : 'lệch'));
+  return [{
+    soline_id: 'SOLINE-0031b',
+    item_id: 'ITEM-0012',
+    so_shortfall: soShort === '' ? '—' : soShort,
+    po_qty: poQty === '' ? '—' : poQty,
+    grn_qty: grnQty === '' ? '—' : grnQty,
+    po_vs_so: poVsSo,
+    grn_vs_po: grnVsPo,
+    po_unit_cost: poCost === '' ? '—' : poCost.toLocaleString('vi-VN'),
+    expected_cost: expCost.toLocaleString('vi-VN'),
+    price_flag: priceFlag,
+    ket_qua_doi_soat: finalRes
+  }];
+}
+
+function computeAnalytics() {
+  const d = state.db;
+  const so_count = d.sheet_DonHang.length;
+  const shortage_lines = d.sheet_DongDonHang.filter(r => String(r.stock_status || '').startsWith('thiếu')).length;
+  const item12 = d.sheet_SanPham.find(p => p.item_id === 'ITEM-0012') || {};
+  const item0012_stock = Number(item12.stock_qty || 0);
+  const item0012_reorder = Number(item12.reorder_point || 10);
+  const apr_pending = d.sheet_Approval.filter(a => a.status === 'Chờ duyệt').length;
+  const po_draft_pending = d.sheet_DonMua.filter(p => ['draft', 'pending'].includes(String(p.status || '').toLowerCase())).length;
+  const reconcile_3way = calcDoiChieuRows()[0].ket_qua_doi_soat;
+  const late_shipments = d.sheet_GiaoVan.filter(s => s.commit_date && s.planned_date && s.commit_date > s.planned_date).length;
+  const open_ncr = d.sheet_KhongPhuHop.filter(n => n.status === 'mở').length;
+  const case0031_evt_count = d.sheet_Audit.filter(a => a.case_id === 'CASE-0031').length;
+
+  const inv1 = d.de_registry.filter(r => !r.owner_human || !r.identity_kind).length;
+  const inv2 = d.sheet_Audit.filter(a => !a.case_id).length;
+  const inv3 = d.sheet_Approval.filter(a => a.status === 'Đã duyệt' && !a.decided_by).length;
+  const inv4 = d.sheet_DonMua.filter(p => p.status && p.status !== 'draft' && !p.apr_ref).length;
+  const invariant_violations = inv1 + inv2 + inv3 + inv4;
+
+  const roi_auto_events = d.sheet_Audit.filter(a => String(a.actor || '').includes('[AI]')).length;
+  const roi_time_saved_min = roi_auto_events * 4;
+
+  // Overall status checks active issues (note: after GRN + khớp, historical snapshot SOLINE-0031b no longer blocks happy path unless reconcile is lệch or late or apr_pending)
+  const activeShortage = (reconcile_3way === 'khớp' && item0012_stock >= item0012_reorder) ? 0 : shortage_lines;
+  const excs = [];
+  if (activeShortage > 0) excs.push('Thiếu hàng ITEM-0012');
+  if (item0012_stock < item0012_reorder) excs.push('Tồn dưới điểm đặt hàng');
+  if (apr_pending > 0) excs.push(`${apr_pending} APR chờ duyệt`);
+  if (reconcile_3way === 'lệch') excs.push('Lệch đối chiếu 3 chiều');
+  if (late_shipments > 0) excs.push(`${late_shipments} vận đơn trễ`);
+
+  let overall_status = 'OK';
+  if (reconcile_3way === 'lệch' || late_shipments > 0 || open_ncr > 0 || activeShortage > 0) overall_status = 'NGOẠI LỆ';
+  else if (invariant_violations > 0) overall_status = 'CẦN XỬ LÝ';
+  else if (apr_pending > 0 || po_draft_pending > 0) overall_status = 'CHỜ DUYỆT';
+
+  return {
+    so_count, shortage_lines, item0012_stock, item0012_reorder,
+    apr_pending, po_draft_pending, reconcile_3way, late_shipments,
+    open_ncr, case0031_evt_count, invariant_violations,
+    invariants: [
+      { name: 'DE thiếu owner_human / identity_kind', count: inv1 },
+      { name: 'EVT thiếu case_id', count: inv2 },
+      { name: "APR 'Đã duyệt' thiếu decided_by", count: inv3 },
+      { name: 'PO rời draft thiếu apr_ref', count: inv4 }
+    ],
+    roi_auto_events, roi_time_saved_min, overall_status,
+    exceptions_summary: excs.length ? excs.join(' | ') : 'Không có ngoại lệ'
+  };
+}
+
+function getSummary() {
+  const a = computeAnalytics();
+  return {
+    step: state.step,
+    evt_count: a.case0031_evt_count,
+    item0012_stock: a.item0012_stock,
+    reconcile_3way: a.reconcile_3way,
+    late_shipments: a.late_shipments,
+    invariant_violations: a.invariant_violations,
+    overall_status: a.overall_status,
+    snapshots: state.db.sheet_Dashboard_Data.length
+  };
+}
+
+function renderAll() {
+  if (typeof document === 'undefined') return;
+  const a = computeAnalytics();
+
+  // Top pills & banner
+  const evtPill = document.getElementById('top-evt-pill');
+  evtPill.textContent = `EVT: ${a.case0031_evt_count} / 15`;
+  evtPill.className = 'badge ' + (a.case0031_evt_count >= 15 ? 'badge-ok' : 'badge-warn');
+
+  const invPill = document.getElementById('top-inv-pill');
+  invPill.textContent = `Bất biến: ${a.invariant_violations} vi phạm`;
+  invPill.className = 'badge ' + (a.invariant_violations === 0 ? 'badge-ok' : 'badge-danger');
+
+  const stPill = document.getElementById('top-status-pill');
+  stPill.textContent = a.overall_status;
+  stPill.className = 'badge ' + (a.overall_status === 'OK' ? 'badge-ok' : (a.overall_status === 'NGOẠI LỆ' ? 'badge-danger' : 'badge-warn'));
+
+  const banner = document.getElementById('status-banner');
+  banner.className = 'banner ' + state.banner.cls;
+  banner.innerHTML = `<span>${state.banner.text}</span><span class="badge badge-info">Bước ${state.step} / 4</span>`;
+
+  // Buttons state
+  document.getElementById('btn-step1').disabled = state.step >= 1;
+  document.getElementById('btn-step2').disabled = state.step !== 1;
+  document.getElementById('btn-step3').disabled = state.step !== 2;
+  document.getElementById('btn-step4').disabled = state.step !== 3;
+  document.getElementById('btn-exc-3way').disabled = state.step < 3;
+  document.getElementById('btn-exc-late').disabled = state.step < 3;
+
+  ['btn-step1', 'btn-step2', 'btn-step3', 'btn-step4'].forEach((id, i) => {
+    const b = document.getElementById(id);
+    if (state.step === i) b.classList.add('btn-pulse');
+    else b.classList.remove('btn-pulse');
+  });
+
+  // Pipeline boxes
+  const mapBox = { wf1: '1', wf2: '2', wf3: '3', p4: 'p4', wf4: '4', p6: 'p6', wf6: '6', wf5: '5', wf8: '8' };
+  for (const [k, suf] of Object.entries(mapBox)) {
+    const [cls, txt] = state.wfStatus[k];
+    document.getElementById('wf-box-' + suf).className = 'wf-node ' + cls;
+    document.getElementById('wf-st-' + suf).textContent = txt;
+  }
+  document.getElementById('pipe-hint').textContent = `Tổng sự kiện Audit: ${a.case0031_evt_count} EVT · Gmail Drafts: ${state.mailDrafts.length}`;
+
+  // KPI cards
+  const kpis = [
+    { l: 'Đơn SO tiếp nhận', v: a.so_count, sub: state.db.sheet_DonHang[0]?.status || 'mới', cls: a.so_count > 0 ? 'ok' : 'warn' },
+    { l: 'Dòng đơn THIẾU hàng', v: a.shortage_lines, sub: 'Snapshot DE-OP-02', cls: a.shortage_lines > 0 && a.reconcile_3way !== 'khớp' ? 'danger' : (a.shortage_lines > 0 ? 'warn' : 'ok') },
+    { l: 'Tồn ITEM-0012', v: a.item0012_stock, sub: `Ngưỡng đặt lại: ${a.item0012_reorder}`, cls: a.item0012_stock < a.item0012_reorder ? 'warn' : 'ok' },
+    { l: 'APR chờ duyệt', v: a.apr_pending, sub: 'Cổng P4 / P6 (L2)', cls: a.apr_pending > 0 ? 'warn' : 'ok' },
+    { l: 'PO draft / pending', v: a.po_draft_pending, sub: state.db.sheet_DonMua[0]?.po_id || 'Chưa có PO', cls: a.po_draft_pending > 0 ? 'warn' : 'ok' },
+    { l: 'Đối chiếu 3 chiều', v: a.reconcile_3way, sub: 'calc_DoiChieu!K2', cls: a.reconcile_3way === 'khớp' ? 'ok' : (a.reconcile_3way === 'lệch' ? 'danger' : 'warn') },
+    { l: 'Giao trễ (SHIP)', v: a.late_shipments, sub: 'commit > planned', cls: a.late_shipments > 0 ? 'danger' : 'ok' },
+    { l: 'Số EVT CASE-0031', v: `${a.case0031_evt_count} / 15`, sub: a.case0031_evt_count >= 15 ? 'Đủ chuỗi' : 'Đang chạy', cls: a.case0031_evt_count >= 15 ? 'ok' : 'warn' }
+  ];
+  document.getElementById('kpi-grid').innerHTML = kpis.map(k =>
+    `<div class="card ${k.cls}"><div class="card-label">${k.l}</div><div class="card-val">${k.v}</div><div class="card-sub">${k.sub}</div></div>`
+  ).join('');
+
+  // Invariants & M14
+  document.getElementById('roi-badge').textContent = `ROI: ${a.roi_time_saved_min} phút (${a.roi_auto_events} AI EVT) · $0 LLM`;
+  document.getElementById('inv-tbody').innerHTML = a.invariants.map(i =>
+    `<tr><td>${i.name}</td><td style="font-weight:800;">${i.count}</td><td><span class="badge ${i.count===0?'badge-ok':'badge-danger'}">${i.count===0?'OK':'LỖI'}</span></td></tr>`
+  ).join('');
+
+  document.getElementById('m14-summary').innerHTML = `
+    <strong>M14 Tự tổng hợp:</strong><br>
+    • <em>Dữ kiện:</em> Tồn ITEM-0012 = <b>${a.item0012_stock}</b>, đối chiếu = <b>${a.reconcile_3way}</b>, EVT = <b>${a.case0031_evt_count}</b>.<br>
+    • <em>Suy luận:</em> ${a.exceptions_summary}.<br>
+    • <em>Handoff:</em> OUT_M0 (${state.db.OUT_VH0_to_M0.length}), OUT_TH0 (${state.db.OUT_VH0_to_TH0.length}).`;
+
+  renderCharts();
+  renderExplorer();
+}
+
+function renderCharts() {
+  if (typeof Chart === 'undefined') return;
+  Object.values(chartInstances).forEach(c => c.destroy());
+  const sp = state.db.sheet_SanPham;
+  chartInstances.inv = new Chart(document.getElementById('chartInv'), {
+    type: 'bar',
+    data: {
+      labels: sp.map(r => r.item_id),
+      datasets: [
+        { label: 'Tồn kho', data: sp.map(r => Number(r.stock_qty)), backgroundColor: '#2563eb' },
+        { label: 'Ngưỡng đặt', data: sp.map(r => Number(r.reorder_point)), backgroundColor: '#f59e0b' }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Tồn kho vs Điểm đặt hàng' } } }
+  });
+
+  const deMap = {};
+  const acMap = {};
+  for (const e of state.db.sheet_Audit) {
+    deMap[e.de_id] = (deMap[e.de_id] || 0) + 1;
+    acMap[e.actor] = (acMap[e.actor] || 0) + 1;
+  }
+  chartInstances.de = new Chart(document.getElementById('chartDe'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(deMap).length ? Object.keys(deMap) : ['Chưa có'],
+      datasets: [{ label: 'Số EVT', data: Object.values(deMap).length ? Object.values(deMap) : [0], backgroundColor: '#0ea5e9' }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Audit EVT theo DE' } } }
+  });
+
+  chartInstances.ac = new Chart(document.getElementById('chartActor'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(acMap).length ? Object.keys(acMap) : ['Chưa có'],
+      datasets: [{ data: Object.values(acMap).length ? Object.values(acMap) : [1], backgroundColor: ['#16a34a', '#f59e0b', '#6366f1', '#94a3b8'] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Tỷ lệ [AI] / [AI+] / [người]' } } }
+  });
+}
+
+function renderTable(rows) {
+  if (!rows || rows.length === 0) return '<div style="padding:14px;color:var(--muted);font-size:13px;">Bảng hiện đang trống (0 dòng).</div>';
+  const keys = Object.keys(rows[0]).filter(k => !k.startsWith('_'));
+  return `<div class="table-wrap"><table><thead><tr>${keys.map(k => `<th>${k}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map(r => `<tr class="${r._highlight || ''}">${keys.map(k => `<td>${r[k] === '' || r[k] === undefined ? '<span style="color:#cbd5e1;">—</span>' : String(r[k])}</td>`).join('')}</tr>`).join('') +
+    '</tbody></table></div>';
+}
+
+function renderExplorer() {
+  const tabs = [
+    ['logs', `📜 Execution Log (${state.execLogs.length})`],
+    ['audit', `🧾 sheet_Audit (${state.db.sheet_Audit.length})`],
+    ['apr', `🔐 sheet_Approval (${state.db.sheet_Approval.length})`],
+    ['so', `📦 DonHang & DongDonHang (${state.db.sheet_DongDonHang.length})`],
+    ['sp', `📚 sheet_SanPham (${state.db.sheet_SanPham.length})`],
+    ['po_grn', `🛒 DonMua (${state.db.sheet_DonMua.length}) & GiaoNhan (${state.db.sheet_GiaoNhan.length})`],
+    ['doichieu', `⚖️ calc_DoiChieu (3 chiều)`],
+    ['ship_out', `🚚 GiaoVan & OUT_M0 / OUT_TH0`],
+    ['dash_data', `📊 sheet_Dashboard_Data (${state.db.sheet_Dashboard_Data.length})`],
+    ['mail', `✉️ Gmail Drafts (${state.mailDrafts.length})`]
+  ];
+  document.getElementById('sheet-tabs').innerHTML = tabs.map(([id, lbl]) =>
+    `<button class="stab ${activeExplorerTab === id ? 'active' : ''}" onclick="activeExplorerTab='${id}';renderExplorer();">${lbl}</button>`
+  ).join('');
+
+  const c = document.getElementById('sheet-content');
+  if (activeExplorerTab === 'logs') {
+    c.innerHTML = '<div class="table-wrap">' + state.execLogs.map(l =>
+      `<div class="log-item"><span class="log-time">[${l.time}]</span><span class="badge badge-${l.level}">${l.wf}</span><code>${l.node}</code><span>${l.msg}</span></div>`
+    ).join('') + '</div>';
+  } else if (activeExplorerTab === 'audit') {
+    c.innerHTML = renderTable([...state.db.sheet_Audit].reverse());
+  } else if (activeExplorerTab === 'apr') {
+    c.innerHTML = renderTable(state.db.sheet_Approval);
+  } else if (activeExplorerTab === 'so') {
+    c.innerHTML = '<strong>sheet_DonHang</strong>' + renderTable(state.db.sheet_DonHang) + '<br><strong>sheet_DongDonHang</strong>' + renderTable(state.db.sheet_DongDonHang);
+  } else if (activeExplorerTab === 'sp') {
+    c.innerHTML = renderTable(state.db.sheet_SanPham);
+  } else if (activeExplorerTab === 'po_grn') {
+    c.innerHTML = '<strong>sheet_DonMua</strong>' + renderTable(state.db.sheet_DonMua) + '<br><strong>sheet_GiaoNhan</strong>' + renderTable(state.db.sheet_GiaoNhan);
+  } else if (activeExplorerTab === 'doichieu') {
+    c.innerHTML = renderTable(calcDoiChieuRows());
+  } else if (activeExplorerTab === 'ship_out') {
+    c.innerHTML = '<strong>sheet_GiaoVan</strong>' + renderTable(state.db.sheet_GiaoVan) + '<br><strong>OUT_VH0_to_M0</strong>' + renderTable(state.db.OUT_VH0_to_M0) + '<br><strong>OUT_VH0_to_TH0</strong>' + renderTable(state.db.OUT_VH0_to_TH0);
+  } else if (activeExplorerTab === 'dash_data') {
+    c.innerHTML = renderTable(state.db.sheet_Dashboard_Data);
+  } else if (activeExplorerTab === 'mail') {
+    c.innerHTML = state.mailDrafts.length ? state.mailDrafts.map(m =>
+      `<div class="mail-card"><div><span class="badge badge-warn">${m.wf} · ${m.mode}</span> <strong>To:</strong> ${m.to}</div><div style="margin:5px 0;"><strong>Subject:</strong> ${m.subject}</div><div style="font-size:12.5px;color:#334155;">${m.body}</div></div>`
+    ).join('') : '<div style="padding:14px;color:var(--muted);font-size:13px;">Chưa có thư nháp nào được tạo.</div>';
+  }
+}
+
+if (typeof document !== 'undefined') {
+  resetToSeed();
+}
+</script>
+</body>
+</html>

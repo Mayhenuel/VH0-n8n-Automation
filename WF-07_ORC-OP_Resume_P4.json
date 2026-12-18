@@ -1,0 +1,2910 @@
+{
+  "name": "WF-07_ORC-OP_Resume_P4",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -288,
+        352
+      ],
+      "id": "278e537b-f2c3-4cc1-874d-c77ea2c925d9",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1752024988,
+          "mode": "list",
+          "cachedResultName": "sheet_Approval",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1752024988"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "550f3744-5d92-4e06-a328-ce9ddc68c439",
+      "name": "GS_Get_P4_Approval_Decisions",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(item => item.json);\n\nconst decisions = rows.filter(row => {\n  const gateOwner = String(row.gate_owner ?? '').trim().toUpperCase();\n  const deId = String(row.de_id ?? '').trim().toUpperCase();\n  const status = String(row.status ?? '').trim().toLowerCase();\n\n  const isP4 = gateOwner === 'P4';\n  const isDE02 = deId === 'DE-OP-02';\n  const hasDecision = ['Đã duyệt', 'Từ chối'].includes(status);\n\n  const hasApprovalId = String(row.apr_id ?? '').trim() !== '';\n  const hasCaseId = String(row.case_id ?? '').trim() !== '';\n\n  return isP4 && isDE02 && hasDecision && hasApprovalId && hasCaseId;\n});\n\nreturn decisions.map(row => ({\n  json: {\n    ...row,\n    decision: String(row.status).trim().toLowerCase(),\n    approval_processed: false\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "9d238062-8df5-4e62-a62a-5c84b3ce6bfa",
+      "name": "CODE_Filter_P4_Approval_Decisions",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        240
+      ],
+      "id": "6337f4dd-7c2f-4d3f-bcdb-0693960fb29b",
+      "name": "GS_Get_ORC_Approval_Audit",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "38ed8260-423a-416d-846c-bcc63a7e5f14",
+      "name": "MERGE_P4_Decisions_With_Audit"
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Lấy dữ liệu trực tiếp từ hai node nguồn\nconst decisions = $('GS_Get_P4_Approval_Decisions')\n  .all()\n  .map(item => item.json);\n\nconst auditRows = $('GS_Get_ORC_Approval_Audit')\n  .all()\n  .map(item => item.json);\n\n// Các approval_id ORC đã xử lý\nconst processedApprovalIds = new Set(\n  auditRows\n    .filter(row =>\n      String(row.de_id ?? '').trim() === 'ORC-OP' &&\n      ['resume_orchestration', 'reject_orchestration']\n        .includes(String(row.action ?? '').trim())\n    )\n    .map(row => String(row.ref ?? '').trim())\n    .filter(Boolean)\n);\n\n// Lọc các quyết định P4 hợp lệ, chưa xử lý\nconst unprocessed = decisions.filter(row => {\n  const approvalId = String(row.apr_id ?? '').trim();\n  const status = String(row.status ?? '').trim().toLowerCase();\n\n  return (\n    String(row.gate_owner ?? '').trim().toUpperCase() === 'P4' &&\n    String(row.de_id ?? '').trim() === 'DE-OP-02' &&\n    ['đã duyệt', 'từ chối'].includes(status) &&\n    approvalId !== '' &&\n    String(row.case_id ?? '').trim() !== '' &&\n    !processedApprovalIds.has(approvalId)\n  );\n});\n\n// Trả kết quả\nreturn unprocessed.map(row => ({\n  json: {\n    ...row,\n    decision: String(row.status).trim().toLowerCase(),\n    approval_processed: false\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "ad9d53ca-3613-40f6-bc6a-236fdf17a238",
+      "name": "CODE_Filter_Unprocessed_P4_Decisions",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "đã duyệt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "eb618142-3b29-4248-9caa-b68346eee9aa"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "đã duyệt"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ffe840ae-31c1-444b-aba0-a3d46af43122",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "từ chối",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "từ chối"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1184,
+        0
+      ],
+      "id": "d992401e-05a5-4755-a8f4-03e7a9921d09",
+      "name": "SWITCH_P4_Approval_Decision"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst approval = $input.first().json;\n\nconst approvalId = String(approval.apr_id ?? '').trim();\nconst caseId = String(approval.case_id ?? '').trim();\nconst soId = String(approval.ref ?? '').trim();\nconst decidedBy = String(approval.decided_by ?? '').trim();\n\nif (!approvalId) {\n  throw new Error('Thiếu apr_id của yêu cầu P4.');\n}\n\nif (!caseId || !soId) {\n  throw new Error('Thiếu case_id hoặc SO reference.');\n}\n\nif (String(approval.status ?? '').trim().toLowerCase() !== 'đã duyệt') {\n  throw new Error('Quyết định không phải Đã duyệt.');\n}\n\nif (!decidedBy) {\n  throw new Error('Thiếu người ra quyết định P4.');\n}\n\nconst timestamp = new Date().toISOString();\nconst eventId = `EVT-ORC-RESUME-${Date.now()}`;\n\nconst auditRecord = {\n  event_id: eventId,\n  case_id: caseId,\n  de_id: 'ORC-OP',\n  action: 'resume_orchestration',\n  actor: '[AI]',\n  timestamp,\n  ref: approvalId,\n  result: 'p4_approved_orchestration_resumed',\n  note: `P4 đã duyệt bởi ${decidedBy}. ORC tiếp tục xử lý đơn hàng ${soId}.`\n};\n\nreturn [{\n  json: {\n    ...approval,\n    approval_id: approvalId,\n    so_id: soId,\n    orchestration_status: 'resumed',\n    resumed_at: timestamp,\n    orc_audit_id: eventId,\n    orc_audit_record: auditRecord\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1408,
+        -96
+      ],
+      "id": "06e7897d-e208-47be-b6f3-ccc60ec59bed",
+      "name": "CODE_Prepare_ORC_Resume_P4_Audit"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $json.orc_audit_record.event_id }}",
+            "case_id": "={{ $json.orc_audit_record.case_id }}",
+            "de_id": "={{ $json.orc_audit_record.de_id }}",
+            "action": "={{ $json.orc_audit_record.action }}",
+            "actor": "={{ $json.orc_audit_record.actor }}",
+            "ref": "={{ $json.orc_audit_record.ref }}",
+            "result": "={{ $json.orc_audit_record.result }}",
+            "timestamp": "={{ $now.toFormat('HH:mm:ss - dd/MM/yyyy') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1632,
+        -96
+      ],
+      "id": "a3152690-a739-4d84-bc72-f821a50d9d3a",
+      "name": "GS_Append_ORC_Resume_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 831296301,
+          "mode": "list",
+          "cachedResultName": "sheet_DongDonHang",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=831296301"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "so_id",
+              "lookupValue": "={{ $('CODE_Prepare_ORC_Resume_P4_Audit').first().json.so_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1856,
+        -96
+      ],
+      "id": "5ef14bce-df69-4578-9c46-e468276681db",
+      "name": "GS_Get_P4_Approved_Order_Lines",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst rows = $input.all().map(item => item.json);\n\n// Chỉ lấy các dòng có số lượng thiếu\nconst purchaseNeeds = rows.filter(row =>\n  Number(row.shortfall_qty ?? 0) > 0\n);\n\nif (purchaseNeeds.length === 0) {\n  return [{\n    json: {\n      status: 'success',\n      needs_purchase: false,\n      message: 'Không có mặt hàng cần bổ sung sau khi P4 phê duyệt.'\n    }\n  }];\n}\n\nreturn purchaseNeeds.map(row => ({\n  json: {\n    case_id: 'CASE-0031',\n    so_id: row.so_id,\n    soline_id: row.soline_id,\n    item_id: row.item_id,\n    qty_ordered: Number(row.qty_ordered),\n    stock_at_check: Number(row.stock_at_check),\n    shortfall_qty: Number(row.shortfall_qty),\n    purchase_required: true,\n    approval_status: 'Đã duyệt',\n    approval_gate: 'P4'\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        -96
+      ],
+      "id": "476ef30b-167c-4820-97f3-cd15779cf673",
+      "name": "CODE_Filter_Purchase_Needs_After_P4"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst item = $json;\nconst approval = $('CODE_Prepare_ORC_Resume_P4_Audit').first().json;\n\nif (!item.purchase_required || Number(item.shortfall_qty) <= 0) {\n  throw new Error('Không có nhu cầu mua hàng hợp lệ.');\n}\n\nif (approval.orchestration_status !== 'resumed') {\n  throw new Error('ORC chưa được tiếp tục sau phê duyệt P4.');\n}\n\nreturn {\n  task_id: `TASK-${approval.case_id}-ORC-DE04-${Date.now()}`,\n  case_id: approval.case_id,\n  from: 'ORC-OP',\n  to: 'DE-OP-04',\n  intent: 'create_purchase_draft',\n  payload: {\n    case_ref: approval.case_id,\n    so_id: item.so_id,\n    item_id: item.item_id,\n    qty_needed: Number(item.shortfall_qty)\n  },\n  constraints: {\n    demo_data_only: true,\n    write_mode: 'draft',\n    require_audit: true,\n    human_approval_required_for_restricted_actions: true\n  },\n  orchestrator: 'ORC-OP',\n  orchestration_mode: 'full',\n  orchestration_step: 3\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2304,
+        -96
+      ],
+      "id": "f8090cea-24a7-41cc-b67b-8da26e0767be",
+      "name": "CODE_Prepare_DE04_Purchase_Task"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "tdChvBxpJRSX6bWy",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/tdChvBxpJRSX6bWy",
+          "cachedResultName": "WF-04_DE-OP-04_De_Xuat_Mua_Hang"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2528,
+        -96
+      ],
+      "id": "531150e0-16eb-476e-8f2a-5a5be70df623",
+      "name": "Call 'WF-04_DE-OP-04_De_Xuat_Mua_Hang'"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst raw = $input.first().json;\n\n// Chuẩn hóa tên các trường, loại bỏ khoảng trắng đầu/cuối\nconst result = Object.fromEntries(\n  Object.entries(raw).map(([key, value]) => [\n    key.trim(),\n    value\n  ])\n);\n\nconst caseId = String(result.case_id ?? '').trim();\nconst approvalId = String(result.approval_ref ?? '').trim();\nconst poId = String(result.output_ref ?? '').trim();\n\nif (!caseId) {\n  throw new Error(\n    `DE-OP-04 thiếu case_id. Các trường nhận được: ${Object.keys(raw).join(', ')}`\n  );\n}\n\nif (!approvalId) {\n  throw new Error('DE-OP-04 thiếu approval_ref.');\n}\n\nif (!poId) {\n  throw new Error('DE-OP-04 thiếu output_ref (PO).');\n}\n\nconst needsHuman =\n  result.needs_human === true ||\n  String(result.needs_human).toLowerCase() === 'true';\n\nconst timestamp = new Date().toISOString();\nconst eventId = `EVT-ORC-DE04-${Date.now()}`;\n\nconst orchestrationStatus = needsHuman\n  ? 'paused'\n  : result.status === 'success'\n    ? 'continue'\n    : 'failed';\n\nconst auditRecord = {\n  event_id: eventId,\n  case_id: caseId,\n  de_id: 'ORC-OP',\n  action: needsHuman ? 'pause_orchestration' : 'receive_de_result',\n  actor: '[AI]',\n  timestamp,\n  ref: approvalId,\n  result: needsHuman\n    ? 'paused_waiting_p6_approval'\n    : result.status === 'success'\n      ? 'de04_completed'\n      : 'de04_failed',\n  note: `DE-OP-04 tạo ${poId}; yêu cầu P6 ${approvalId}; trạng thái: ${result.approval_status ?? 'N/A'}.`\n};\n\nreturn [{\n  json: {\n    ...result,\n    case_id: caseId,\n    approval_ref: approvalId,\n    po_id: poId,\n    orchestration_status: orchestrationStatus,\n    pause_reason: needsHuman ? 'P6_approval_required' : null,\n    pending_approval: needsHuman ? {\n      approval_id: approvalId,\n      gate_owner: 'P6',\n      approval_status: result.approval_status,\n      po_id: poId\n    } : null,\n    orc_audit_id: eventId,\n    orc_audit_record: auditRecord\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2752,
+        -96
+      ],
+      "id": "72cc9dda-31b1-43c3-a142-badc9c53d1c9",
+      "name": "CODE_Process_DE04_Result"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $json.orc_audit_record.event_id }}",
+            "case_id": "={{ $json.orc_audit_record.case_id }}",
+            "de_id": "={{ $json.orc_audit_record.de_id }}",
+            "action": "={{ $json.orc_audit_record.action }}",
+            "actor": "={{ $json.orc_audit_record.actor }}",
+            "ref": "={{ $json.orc_audit_record.ref }}",
+            "timestamp": "={{ $now.toFormat('HH:mm:ss - dd/MM/yyyy') }}",
+            "result": "={{ $json.orc_audit_record.result }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2976,
+        -96
+      ],
+      "id": "00a02fb7-4661-4052-ab1c-5a2350a20fba",
+      "name": "GS_Append_ORC_P6_Pause_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1752024988,
+          "mode": "list",
+          "cachedResultName": "sheet_Approval",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1752024988"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        528
+      ],
+      "id": "eebf5f9c-3ca3-4f3b-a730-53a7d4904308",
+      "name": "GS_Get_P6_Approval_Decisions",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(item => item.json);\n\nconst decisions = rows.filter(row => {\n  const approvalId = String(row.apr_id ?? '').trim();\n  const gateOwner = String(row.gate_owner ?? '').trim().toUpperCase();\n  const deId = String(row.de_id ?? '').trim();\n  const status = String(row.status ?? '').trim().toLowerCase();\n\n  return (\n    approvalId !== '' &&\n    gateOwner === 'P6' &&\n    deId === 'DE-OP-04' &&\n    ['đã duyệt', 'từ chối'].includes(status)\n  );\n});\n\nreturn decisions.map(row => ({\n  json: {\n    ...row,\n    decision: String(row.status).trim().toLowerCase()\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        528
+      ],
+      "id": "d7d8fcf4-c935-4706-965a-591418892b93",
+      "name": "CODE_Filter_P6_Approval_Decisions",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        736
+      ],
+      "id": "0dea2510-09a2-41c9-bd35-6083d5b8c7ef",
+      "name": "GS_Get_ORC_P6_Approval_Audit",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        704,
+        688
+      ],
+      "id": "8456cb61-cf59-4812-b13f-44c4a0ea4fc5",
+      "name": "MERGE_P6_Decisions_And_Audit"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst rows = $input.all().map(item => item.json);\n\n// Lấy các quyết định phê duyệt hợp lệ\nconst decisions = rows.filter(row => {\n  const approvalId = String(row.apr_id ?? '').trim();\n\n  return (\n    approvalId !== '' &&\n    String(row.gate_owner ?? '').trim().toUpperCase() === 'P6' &&\n    String(row.de_id ?? '').trim() === 'DE-OP-04' &&\n    ['đã duyệt', 'từ chối'].includes(\n      String(row.status ?? '').trim().toLowerCase()\n    )\n  );\n});\n\n// Lấy các APR đã được ORC xử lý\nconst processedApprovalIds = new Set(\n  rows\n    .filter(row =>\n      String(row.de_id ?? '').trim() === 'ORC-OP' &&\n      [\n        'resume_orchestration',\n        'reject_orchestration'\n      ].includes(String(row.action ?? '').trim())\n    )\n    .map(row => String(row.ref ?? '').trim())\n    .filter(Boolean)\n);\n\n// Loại bỏ APR đã xử lý\nconst unprocessed = decisions.filter(row => {\n  const approvalId = String(row.apr_id).trim();\n  return !processedApprovalIds.has(approvalId);\n});\n\n// Chuẩn hóa kết quả đầu ra\nreturn unprocessed.map(row => ({\n  json: {\n    ...row,\n    decision: String(row.status).trim().toLowerCase(),\n    approval_processed: false\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        928,
+        688
+      ],
+      "id": "2276fa70-5d24-425c-b7a7-776c67c00e54",
+      "name": "CODE_Filter_Unprocessed_P6_Decisions",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "đã duyệt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "927ef7f2-c815-4ac2-a8c3-980e10112aa6"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "đã duyệt"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "12d7b3cd-0ce2-4f8d-96e8-14d3acf705ba",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "từ chối",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "từ chối"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1152,
+        688
+      ],
+      "id": "bb602920-f45e-46fd-8ef7-205f82ed4679",
+      "name": "SWITCH_P6_Approval_Decision"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst result = $input.first().json;\n\n// ==========================================\n// 1. GET APPROVAL INFORMATION\n// ==========================================\n\nconst aprId =\n  result.apr_id ??\n  result.approval_id ??\n  result.pending_approval?.approval_id;\n\nif (!aprId) {\n  throw new Error('Thiếu apr_id của yêu cầu P6');\n}\n\nif (result.gate_owner && result.gate_owner !== 'P6') {\n  throw new Error('Yêu cầu phê duyệt không thuộc Gate Owner P6');\n}\n\n// ==========================================\n// 2. VALIDATE APPROVAL STATUS\n// ==========================================\n\nconst approvalStatus =\n  result.approval_status ??\n  result.status;\n\nif (\n  !approvalStatus ||\n  !['Đã duyệt', 'approved', 'Approved'].includes(approvalStatus)\n) {\n  throw new Error(\n    `Yêu cầu ${aprId} chưa có trạng thái phê duyệt hợp lệ`\n  );\n}\n\n// ==========================================\n// 3. CREATE ORC AUDIT\n// ==========================================\n\nconst eventId = `EVT-ORC-P6-${Date.now()}`;\nconst timestamp = new Date().toISOString();\n\nconst auditRecord = {\n  event_id: eventId,\n  case_id: result.case_id,\n  de_id: 'ORC-OP',\n  action: 'resume_after_p6_approval',\n  actor: 'P6',\n  timestamp,\n  ref: aprId,\n  result: 'approved_resume_orchestration'\n};\n\n// ==========================================\n// 4. RETURN RESULT\n// ==========================================\n\nreturn [\n  {\n    json: {\n      ...result,\n\n      apr_id: aprId,\n      approval_status: approvalStatus,\n\n      orchestration_status: 'resume',\n      resume_authorized: true,\n      resumed_at: timestamp,\n\n      orc_audit_id: eventId,\n      orc_audit_record: auditRecord\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        592
+      ],
+      "id": "fb9ecd01-71a0-456b-9945-ee538e2ceca8",
+      "name": "CODE_Prepare_ORC_Resume_P6_Audit"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $json.orc_audit_record.event_id }}",
+            "case_id": "={{ $json.orc_audit_record.case_id }}",
+            "de_id": "={{ $json.orc_audit_record.de_id }}",
+            "action": "={{ $json.orc_audit_record.action }}",
+            "actor": "={{ $json.orc_audit_record.actor }}",
+            "ref": "={{ $json.orc_audit_record.ref }}",
+            "result": "={{ $json.orc_audit_record.result }}",
+            "timestamp": "={{ $now.toFormat('HH:mm:ss - dd/MM/yyyy') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1600,
+        592
+      ],
+      "id": "ae87ebbb-e19d-4992-85e8-b845e1411974",
+      "name": "GS_Append_ORC_P6_Resume_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst approval = $('CODE_Prepare_ORC_Resume_P6_Audit')\n  .first().json;\n\n// ==========================================\n// 1. VALIDATE ORC RESUME\n// ==========================================\n\nif (approval.orchestration_status !== 'resume') {\n  throw new Error(\n    'ORC chưa được tiếp tục sau phê duyệt P6.'\n  );\n}\n\nif (approval.resume_authorized !== true) {\n  throw new Error(\n    'P6 chưa cấp quyền Resume hợp lệ.'\n  );\n}\n\n// ==========================================\n// 2. VALIDATE P6 APPROVAL\n// ==========================================\n\nconst approvalStatus =\n  String(\n    approval.approval_status ??\n    approval.status ??\n    ''\n  ).trim();\n\nif (approvalStatus !== 'Đã duyệt') {\n  throw new Error('PO chưa được P6 phê duyệt.');\n}\n\n// ==========================================\n// 3. GET PO AND CASE INFORMATION\n// ==========================================\n\nconst poId =\n  approval.po_id ??\n  approval.ref ??\n  approval.pending_approval?.reference_id;\n\nconst caseId = approval.case_id;\n\nif (!poId || !caseId) {\n  throw new Error(\n    `Thiếu PO ID hoặc Case ID. po_id=${poId}, case_id=${caseId}`\n  );\n}\n\n// ==========================================\n// 4. VALIDATE P6 AUDIT\n// ==========================================\n\nif (!approval.orc_audit_id) {\n  throw new Error('Thiếu ORC P6 Resume Audit ID.');\n}\n\nif (\n  approval.orc_audit_record?.result !==\n  'approved_resume_orchestration'\n) {\n  throw new Error(\n    'ORC Audit chưa xác nhận phê duyệt P6.'\n  );\n}\n\n// ==========================================\n// 5. PREPARE DE-OP-05 TASK\n// ==========================================\n\nconst task = {\n  task_id: `TASK-${caseId}-ORC-DE05-${Date.now()}`,\n\n  case_id: caseId,\n\n  from: 'ORC-OP',\n  to: 'DE-OP-05',\n\n  intent: 'lookup_supplier',\n\n  payload: {\n    case_ref: caseId,\n    po_id: poId,\n    vend_id: approval.vend_id ?? 'VEND-0003',\n    apr_id: approval.apr_id\n  },\n\n  constraints: {\n    demo_data_only: true,\n    write_mode: 'read_only',\n    require_audit: true,\n    human_approval_required_for_restricted_actions: true\n  },\n\n  orchestrator: 'ORC-OP',\n  orchestration_mode: 'full',\n  orchestration_step: 4,\n\n  approval_context: {\n    apr_id: approval.apr_id,\n    gate_owner: 'P6',\n    approval_status: approvalStatus,\n    audit_id: approval.orc_audit_id\n  },\n\n  created_at: new Date().toISOString()\n};\n\n// ==========================================\n// 6. RETURN TASK\n// ==========================================\n\nreturn [{\n  json: task\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1824,
+        592
+      ],
+      "id": "34dfc408-f74d-4387-a86a-7a4ecf4b4bf5",
+      "name": "CODE_Prepare_DE05_Supplier_Task"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ESvIZnfCygIO5way",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ESvIZnfCygIO5way",
+          "cachedResultName": "WF-06_DE-OP-05_Quan_Ly_Nha_Cung_Cap"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2048,
+        592
+      ],
+      "id": "e458c2f2-1ebc-435a-a976-359b78768fcb",
+      "name": "EXECUTE_DE_OP_05_Lookup_Supplier"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\n\n// Chuẩn hóa tên trường, loại bỏ khoảng trắng thừa\nconst result = Object.fromEntries(\n  Object.entries(raw).map(([key, value]) => [\n    key.trim(),\n    value\n  ])\n);\n\nconst caseId = String(result.case_id ?? '').trim();\nconst supplierId = String(\n  result.vend_id ?? result.output_ref ?? ''\n).trim();\n\nif (!caseId) {\n  throw new Error(\n    `DE-OP-05 thiếu case_id. Các trường nhận được: ${Object.keys(raw).join(', ')}`\n  );\n}\n\nconst status = String(result.status ?? '').trim().toLowerCase();\n\nconst needsHuman =\n  result.needs_human === true ||\n  String(result.needs_human).trim().toLowerCase() === 'true';\n\nconst isSuccess = status === 'success' && !needsHuman;\n\nconst timestamp = new Date().toISOString();\nconst eventId = `EVT-ORC-DE05-${Date.now()}`;\n\nconst orchestrationStatus = isSuccess\n  ? 'continue'\n  : 'paused';\n\nconst auditRecord = {\n  event_id: eventId,\n  case_id: caseId,\n  de_id: 'ORC-OP',\n  action: isSuccess\n    ? 'receive_de_result'\n    : 'pause_orchestration',\n  actor: '[AI]',\n  timestamp,\n  ref: supplierId || 'VEND-0003',\n  result: isSuccess\n    ? 'de05_supplier_lookup_completed'\n    : 'de05_supplier_lookup_requires_human_review',\n  note: String(\n    result.message ?? 'ORC đã tiếp nhận kết quả tra cứu nhà cung cấp từ DE-OP-05.'\n  )\n};\n\nreturn [{\n  json: {\n    ...result,\n    case_id: caseId,\n    vend_id: supplierId || 'VEND-0003',\n    orchestration_status: orchestrationStatus,\n    pause_reason: isSuccess\n      ? null\n      : 'supplier_lookup_requires_review',\n    orc_audit_id: eventId,\n    orc_audit_record: auditRecord\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2272,
+        592
+      ],
+      "id": "58df1bdb-ed09-443f-8ae1-5dbf3f03f6ea",
+      "name": "CODE_Process_DE05_Result"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $json.orc_audit_record.event_id }}",
+            "case_id": "={{ $json.orc_audit_record.case_id }}",
+            "de_id": "={{ $json.orc_audit_record.de_id }}",
+            "action": "={{ $json.orc_audit_record.action }}",
+            "actor": "={{ $json.orc_audit_record.actor }}",
+            "ref": "={{ $json.orc_audit_record.ref }}",
+            "result": "={{ $json.orc_audit_record.result }}",
+            "timestamp": "={{ $now.toFormat('HH:mm:ss - dd/MM/yyyy') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2496,
+        592
+      ],
+      "id": "9aa8324a-11b0-482c-9e09-c0eed01a8431",
+      "name": "GS_Append_ORC_DE05_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dab7ae50-1eb0-4640-97e0-e9d8a89553d8",
+              "leftValue": "={{ $('CODE_Process_DE05_Result').first().json.supplier_data.status }}",
+              "rightValue": "đã duyệt",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2720,
+        592
+      ],
+      "id": "58b818bd-6b7a-4f0e-b8fc-71f406a09831",
+      "name": "IF_DE05_Supplier_Valid"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1403969063,
+          "mode": "list",
+          "cachedResultName": "sheet_DonMua",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1403969063"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "po_id",
+              "lookupValue": "={{ $('CODE_Prepare_DE05_Supplier_Task').first().json.payload.po_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2944,
+        496
+      ],
+      "id": "d69a6d06-3267-4faa-9098-ea0e8e952c9e",
+      "name": "GS_Get_Approved_PO",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 568314550,
+          "mode": "list",
+          "cachedResultName": "sheet_GiaoNhan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=568314550"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "grn_id",
+              "lookupValue": "GRN-0015"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3168,
+        496
+      ],
+      "id": "cb18b94b-5a48-4f2d-8542-0defd8adfe32",
+      "name": "GS_Check_Existing_GRN",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bd3a77e7-5aa5-4e7e-b3e0-78d55735ce0d",
+              "leftValue": "={{ $json.grn_id === 'GRN-0015' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3392,
+        496
+      ],
+      "id": "c3b9f9e5-2512-4529-83cc-aa32c2ea6dec",
+      "name": "IF_GRN_Already_Exists"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 568314550,
+          "mode": "list",
+          "cachedResultName": "sheet_GiaoNhan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=568314550"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "grn_id": "GRN-0015",
+            "po_id": "PO-0015",
+            "case_id": "CASE-0031",
+            "item_id": "ITEM-0012",
+            "received_qty": "12",
+            "received_date": "={{ $now.toISO() }}",
+            "status": "đã nhận"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "grn_id",
+              "displayName": "grn_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "po_id",
+              "displayName": "po_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "item_id",
+              "displayName": "item_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "received_qty",
+              "displayName": "received_qty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "received_date",
+              "displayName": "received_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DEMO DATA",
+              "displayName": "DEMO DATA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3616,
+        592
+      ],
+      "id": "a7e5e0d4-4c27-4ea2-93a8-afbf60bc1209",
+      "name": "GS_Create_GRN",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 311587718,
+          "mode": "list",
+          "cachedResultName": "sheet_SanPham",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=311587718"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "item_id",
+              "lookupValue": "ITEM-0012"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3840,
+        592
+      ],
+      "id": "fde5cdb7-3327-46ba-9a8b-ce1243d46752",
+      "name": "GS_Get_Item_Stock_After_GRN",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const stockRows = $input.all().map(item => item.json);\nconst stock = stockRows.find(row =>\n  String(row.item_id ?? '').trim() === 'ITEM-0012'\n);\n\nif (!stock) {\n  throw new Error('Không tìm thấy ITEM-0012 trong sheet_SanPham.');\n}\n\nconst currentStock = Number(stock.stock_qty);\nconst receivedQty = 12;\n\nif (!Number.isFinite(currentStock) || currentStock < 0) {\n  throw new Error('stock_qty không hợp lệ.');\n}\n\nif (receivedQty <= 0) {\n  throw new Error('received_qty phải lớn hơn 0.');\n}\n\nreturn [{\n  json: {\n    item_id: 'ITEM-0012',\n    grn_id: 'GRN-0015',\n    current_stock: currentStock,\n    received_qty: receivedQty,\n    new_stock: currentStock + receivedQty,\n    stock_update_status: 'ready_to_update'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4064,
+        592
+      ],
+      "id": "30c83538-d01a-4535-8aff-0012d5c6f8e2",
+      "name": "CODE_Calculate_Stock_After_GRN"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 311587718,
+          "mode": "list",
+          "cachedResultName": "sheet_SanPham",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=311587718"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "item_id": "={{ $json.item_id }}",
+            "stock_qty": "={{ $json.new_stock }}"
+          },
+          "matchingColumns": [
+            "item_id"
+          ],
+          "schema": [
+            {
+              "id": "item_id",
+              "displayName": "item_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "item_name",
+              "displayName": "item_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "unit",
+              "displayName": "unit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "stock_qty",
+              "displayName": "stock_qty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reorder_point",
+              "displayName": "reorder_point",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "unit_price",
+              "displayName": "unit_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "vend_id",
+              "displayName": "vend_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Tồn & giá ITEM-0005/0012 là GIẢ ĐỊNH (đề chỉ nêu đủ/thiếu). Xem tab 12 câu 6.",
+              "displayName": "Tồn & giá ITEM-0005/0012 là GIẢ ĐỊNH (đề chỉ nêu đủ/thiếu). Xem tab 12 câu 6.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4288,
+        592
+      ],
+      "id": "88ece744-f00f-4243-959d-d36a3f698a39",
+      "name": "GS_Update_Inventory_After_GRN",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst inventory = $('CODE_Calculate_Stock_After_GRN').first().json;\n\n// ==========================================\n// 1. VALIDATE INVENTORY RESULT\n// ==========================================\n\nif (!inventory.item_id) {\n  throw new Error('Thiếu item_id sau khi cập nhật tồn kho.');\n}\n\nif (inventory.received_qty === undefined) {\n  throw new Error('Thiếu received_qty.');\n}\n\nif (\n  inventory.current_stock === undefined ||\n  inventory.new_stock === undefined\n) {\n  throw new Error('Thiếu thông tin tồn kho trước hoặc sau GRN.');\n}\n\n// ==========================================\n// 2. PREPARE GRN INFORMATION\n// ==========================================\n\nconst grnId = inventory.grn_id ?? 'GRN-0015';\nconst poId = inventory.po_id ?? 'PO-0015';\nconst caseId = inventory.case_id ?? 'CASE-0031';\n\nconst eventId = `EVT-ORC-GRN-${Date.now()}`;\nconst timestamp = new Date().toISOString();\n\n// ==========================================\n// 3. CREATE ORC AUDIT\n// ==========================================\n\nconst auditRecord = {\n  event_id: eventId,\n  case_id: caseId,\n  de_id: 'ORC-OP',\n  action: 'receive_goods_and_update_inventory',\n  actor: '[AI]',\n  timestamp,\n  ref: grnId,\n  result: 'goods_received_inventory_updated',\n  note: `${poId}: nhận ${inventory.received_qty} đơn vị ${inventory.item_id}. Tồn kho: ${inventory.current_stock} → ${inventory.new_stock}.`\n};\n\n// ==========================================\n// 4. RETURN RESULT\n// ==========================================\n\nreturn [{\n  json: {\n    case_id: caseId,\n    grn_id: grnId,\n    po_id: poId,\n    item_id: inventory.item_id,\n    received_qty: inventory.received_qty,\n    previous_stock: inventory.current_stock,\n    new_stock: inventory.new_stock,\n    audit_id: eventId,\n    audit_record: auditRecord\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4512,
+        592
+      ],
+      "id": "bdc1426b-a602-412c-b2dd-0dd34a37008e",
+      "name": "CODE_Prepare_GRN_Audit"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $json.audit_record.event_id }}",
+            "case_id": "={{ $json.audit_record.case_id }}",
+            "de_id": "={{ $json.audit_record.de_id }}",
+            "action": "={{ $json.audit_record.action }}",
+            "actor": "={{ $json.audit_record.actor }}",
+            "ref": "={{ $json.audit_record.ref }}",
+            "result": "=\t{{ $json.audit_record.result }}",
+            "timestamp": "={{ $now.toFormat('HH:mm:ss - dd/MM/yyyy') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4736,
+        592
+      ],
+      "id": "e384355f-33ce-4fc4-adc8-f0c3f315941e",
+      "name": "GS_Append_GRN_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1282510921,
+          "mode": "list",
+          "cachedResultName": "sheet_GiaoVan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1282510921"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "case_id",
+              "lookupValue": "={{ $('CODE_Prepare_GRN_Audit').first().json.audit_record.case_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4976,
+        592
+      ],
+      "id": "9ae0e4c4-0c37-49ac-9a5d-ea220112fb8d",
+      "name": "GS_Get_Delivery_Record",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1282510921,
+          "mode": "list",
+          "cachedResultName": "sheet_GiaoVan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1282510921"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ship_id": "SHIP-0031",
+            "so_id": "SO-0031",
+            "case_id": "CASE-0031",
+            "carrier": "Đơn vị vận chuyển mô phỏng",
+            "planned_date": "={{ $now.toISODate() }}",
+            "commit_date": "={{ $now.plus({ days: 4 }).toISODate() }}",
+            "trang_thai_giao": "giao phần đủ"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ship_id",
+              "displayName": "ship_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "so_id",
+              "displayName": "so_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "carrier",
+              "displayName": "carrier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "planned_date",
+              "displayName": "planned_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "commit_date",
+              "displayName": "commit_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "trang_thai_giao",
+              "displayName": "trang_thai_giao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "commit_date > planned_date = trễ (Dashboard đếm).",
+              "displayName": "commit_date > planned_date = trễ (Dashboard đếm).",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5488,
+        704
+      ],
+      "id": "d29506c8-0232-4e7d-b741-101b1a0284fd",
+      "name": "GS_Create_Delivery_Record",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const delivery = $input.first().json;\n\nconst caseId = String(delivery.case_id ?? '').trim();\nconst soId = String(delivery.so_id ?? '').trim();\nconst shipId = String(delivery.ship_id ?? '').trim();\n\nif (!caseId || !soId || !shipId) {\n  throw new Error('Thiếu case_id, so_id hoặc ship_id để gọi DE-OP-03.');\n}\n\nreturn [{\n  json: {\n    task_id: `TASK-${caseId}-ORC-DE03-${Date.now()}`,\n    case_id: caseId,\n    from: 'ORC-OP',\n    to: 'DE-OP-03',\n    intent: 'track_delivery',\n    payload: {\n      case_ref: caseId,\n      so_id: soId,\n      ship_id: shipId\n    },\n    constraints: {\n      demo_data_only: true,\n      write_mode: 'draft',\n      require_audit: true,\n      human_approval_required_for_restricted_actions: true\n    },\n    orchestrator: 'ORC-OP',\n    orchestration_mode: 'full',\n    orchestration_step: 5\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5984,
+        672
+      ],
+      "id": "5508a9f5-c1a6-40db-8e9e-f2be7e5226c3",
+      "name": "CODE_Prepare_DE03_Delivery_Task"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4eee589c-31ef-48aa-b2ff-293fecbd7307",
+              "leftValue": "={{ String($json.ship_id ?? '').trim() !== '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5216,
+        592
+      ],
+      "id": "1401f666-554c-478b-81de-9f29c0b02959",
+      "name": "IF_Delivery_Record_Exists"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(item => item.json);\n\nconst delivery = rows.find(row =>\n  String(row.ship_id ?? '').trim() !== ''\n);\n\nif (!delivery) {\n  throw new Error('Không tìm thấy bản ghi giao hàng hợp lệ.');\n}\n\nconst result = {\n  ship_id: String(delivery.ship_id).trim(),\n  so_id: String(delivery.so_id ?? '').trim(),\n  case_id: String(delivery.case_id ?? '').trim(),\n  carrier: String(delivery.carrier ?? '').trim(),\n  planned_date: delivery.planned_date ?? '',\n  commit_date: delivery.commit_date ?? '',\n  trang_thai_giao: String(delivery.trang_thai_giao ?? '').trim()\n};\n\nif (!result.ship_id || !result.so_id || !result.case_id) {\n  throw new Error('Thiếu ship_id, so_id hoặc case_id.');\n}\n\nreturn [{ json: result }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5728,
+        432
+      ],
+      "id": "6beed1ec-e522-48fc-ac79-8d28b2e96035",
+      "name": "CODE_Normalize_Delivery_Record"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "IvDfnoWTmkacFweN",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/IvDfnoWTmkacFweN",
+          "cachedResultName": "WF-05_DE-OP-03_Theo_Doi_Giao_Hang"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        6224,
+        672
+      ],
+      "id": "35027b34-970e-479a-b2ee-5fefeb8282cd",
+      "name": "EXECUTE_DE_OP_03_Track_Delivery"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\n\nconst result = Object.fromEntries(\n  Object.entries(raw).map(([key, value]) => [\n    String(key).trim(),\n    value\n  ])\n);\n\nconst caseId = String(\n  result.case_id ??\n  result.case_ref ??\n  result.payload?.case_id ??\n  result.payload?.case_ref ??\n  ''\n).trim();\n\nif (!caseId) {\n  throw new Error(\n    'DE-OP-03 thiếu case_id. Cần truyền case_id từ Task gốc qua node Merge.'\n  );\n}\n\nconst shipId = String(\n  result.ship_id ??\n  result.output_ref ??\n  ''\n).trim();\n\nconst status = String(result.status ?? '')\n  .trim()\n  .toLowerCase();\n\nconst needsHuman =\n  result.needs_human === true ||\n  String(result.needs_human).trim().toLowerCase() === 'true';\n\nconst isSuccess = status === 'success' && !needsHuman;\n\nconst timestamp = new Date().toISOString();\nconst eventId = `EVT-ORC-DE03-${Date.now()}`;\n\nconst orchestrationStatus = isSuccess\n  ? 'completed'\n  : 'paused';\n\nconst auditRecord = {\n  event_id: eventId,\n  case_id: caseId,\n  de_id: 'ORC-OP',\n  action: isSuccess\n    ? 'complete_orchestration'\n    : 'pause_orchestration',\n  actor: '[AI]',\n  timestamp,\n  ref: shipId || null,\n  result: isSuccess\n    ? 'de03_delivery_tracking_completed'\n    : 'de03_delivery_tracking_requires_human_review',\n  note:\n    'delivery_performance=' +\n    String(result.delivery_performance ?? 'unknown') +\n    '; variance_days=' +\n    String(result.delivery_variance_days ?? 'unknown')\n};\n\nreturn [{\n  json: {\n    ...result,\n    case_id: caseId,\n    ship_id: shipId || null,\n    orchestration_status: orchestrationStatus,\n    pause_reason: isSuccess\n      ? null\n      : 'delivery_tracking_requires_review',\n    orc_audit_id: eventId,\n    orc_audit_record: auditRecord\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6448,
+        672
+      ],
+      "id": "2cd488c7-05f1-4c36-b4e5-37d574a06c56",
+      "name": "CODE_Process_DE03_Result"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $json.orc_audit_record.event_id }}",
+            "case_id": "={{ $json.orc_audit_record.case_id }}",
+            "de_id": "={{ $json.orc_audit_record.de_id }}",
+            "action": "={{ $json.orc_audit_record.action }}",
+            "actor": "={{ $json.orc_audit_record.actor }}",
+            "ref": "={{ $json.orc_audit_record.ref }}",
+            "result": "={{ $json.orc_audit_record.result }}",
+            "timestamp": "={{ $json.orc_audit_record.timestamp }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        6672,
+        672
+      ],
+      "id": "d7d86270-1338-43f7-9e51-69bb593d272f",
+      "name": "GS_Append_ORC_DE03_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const result = $('CODE_Process_DE03_Result').first().json;\n\nif (result.status !== 'success' || result.needs_human !== false) {\n  throw new Error('DE-OP-03 chưa đủ điều kiện để ORC tiếp tục.');\n}\n\nreturn [{\n  json: {\n    ...result,\n    orchestration_status: 'continue',\n    current_step: 'DE-OP-03',\n    next_step: 'publish_handoffs',\n    message: 'DE-OP-03 hoàn tất. ORC có thể chuyển sang bước công bố handoff.'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7072,
+        576
+      ],
+      "id": "5e0fc054-4f9b-41ca-a8f2-1fc92e992fdf",
+      "name": "CODE_Prepare_ORC_DE03_Continue"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst result = $('CODE_Process_DE03_Result').first().json;\n\nif (result.status === 'success' && result.needs_human === false) {\n  throw new Error('Kết quả thành công, không được đưa vào nhánh tạm dừng.');\n}\n\nconst timestamp = new Date().toISOString();\nconst eventId = `EVT-ORC-DE03-PAUSE-${Date.now()}`;\n\nconst auditRecord = {\n  event_id: eventId,\n  case_id: result.case_id,\n  de_id: 'ORC-OP',\n  action: 'pause_orchestration',\n  actor: '[AI]',\n  timestamp,\n  ref: result.ship_id,\n  result: 'de03_delivery_tracking_requires_human_review',\n  note: `ORC tạm dừng do DE-OP-03 trả về ${result.error_code ?? result.status}. ${result.message ?? ''}`\n};\n\nreturn [{\n  json: {\n    ...result,\n    status: 'needs_human',\n    needs_human: true,\n    orchestration_status: 'paused',\n    pause_reason: 'delivery_tracking_requires_review',\n    paused_at: timestamp,\n    orc_audit_id: eventId,\n    orc_audit_record: auditRecord\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7072,
+        768
+      ],
+      "id": "96469187-fb7d-47c3-af02-27bdef84b50f",
+      "name": "CODE_Prepare_ORC_DE03_Pause"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $json.orc_audit_record.event_id }}",
+            "case_id": "={{ $json.orc_audit_record.case_id }}",
+            "de_id": "={{ $json.orc_audit_record.de_id }}",
+            "action": "={{ $json.orc_audit_record.action }}",
+            "actor": "={{ $json.orc_audit_record.actor }}",
+            "timestamp": "={{ $json.orc_audit_record.timestamp }}",
+            "ref": "={{ $json.orc_audit_record.ref }}",
+            "result": "={{ $json.orc_audit_record.result }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        7568,
+        672
+      ],
+      "id": "a36ed3a2-1407-4d31-8bf0-07dbe90ae03d",
+      "name": "GS_Append_ORC_DE03_Pause_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1d76ed19-93a8-4c26-ab93-ab6669316eb1",
+              "leftValue": "={{ $('CODE_Process_DE03_Result').first().json.status === 'success' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        6848,
+        672
+      ],
+      "id": "fed891d3-46a2-4f18-9c7b-08dff0a05351",
+      "name": "IF_DE03_Result_Success"
+    },
+    {
+      "parameters": {
+        "jsCode": "const result = $('CODE_Process_DE03_Result').first().json;\n\nif (\n  result.status !== 'success' ||\n  result.needs_human !== false\n) {\n  throw new Error('DE-OP-03 chưa thành công. Không thể đóng orchestration.');\n}\n\nconst timestamp = new Date().toISOString();\nconst eventId = `EVT-ORC-COMPLETE-${Date.now()}`;\n\nconst auditRecord = {\n  event_id: eventId,\n  case_id: result.case_id,\n  de_id: 'ORC-OP',\n  action: 'complete_orchestration',\n  actor: '[AI]',\n  timestamp,\n  ref: result.ship_id,\n  result: 'orchestration_completed',\n  note: 'ORC đã tiếp nhận kết quả thành công từ DE-OP-03. Các bước Publish OUT_* do DE-OP-03 phụ trách.'\n};\n\nreturn [{\n  json: {\n    ...result,\n    status: 'success',\n    needs_human: false,\n    orchestration_status: 'completed',\n    completed_at: timestamp,\n    orc_audit_id: eventId,\n    orc_audit_record: auditRecord\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7296,
+        576
+      ],
+      "id": "a772b774-4c80-4974-992d-3a60c4918137",
+      "name": "CODE_Prepare_ORC_Complete"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "GS_Get_ORC_Approval_Audit",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GS_Get_P4_Approval_Decisions",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GS_Get_P6_Approval_Decisions",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GS_Get_ORC_P6_Approval_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Get_P4_Approval_Decisions": {
+      "main": [
+        [
+          {
+            "node": "CODE_Filter_P4_Approval_Decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Filter_P4_Approval_Decisions": {
+      "main": [
+        [
+          {
+            "node": "MERGE_P4_Decisions_With_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Get_ORC_Approval_Audit": {
+      "main": [
+        [
+          {
+            "node": "MERGE_P4_Decisions_With_Audit",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "MERGE_P4_Decisions_With_Audit": {
+      "main": [
+        [
+          {
+            "node": "CODE_Filter_Unprocessed_P4_Decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Filter_Unprocessed_P4_Decisions": {
+      "main": [
+        [
+          {
+            "node": "SWITCH_P4_Approval_Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SWITCH_P4_Approval_Decision": {
+      "main": [
+        [
+          {
+            "node": "CODE_Prepare_ORC_Resume_P4_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Prepare_ORC_Resume_P4_Audit": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_ORC_Resume_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_ORC_Resume_Audit": {
+      "main": [
+        [
+          {
+            "node": "GS_Get_P4_Approved_Order_Lines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Get_P4_Approved_Order_Lines": {
+      "main": [
+        [
+          {
+            "node": "CODE_Filter_Purchase_Needs_After_P4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Filter_Purchase_Needs_After_P4": {
+      "main": [
+        [
+          {
+            "node": "CODE_Prepare_DE04_Purchase_Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Prepare_DE04_Purchase_Task": {
+      "main": [
+        [
+          {
+            "node": "Call 'WF-04_DE-OP-04_De_Xuat_Mua_Hang'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'WF-04_DE-OP-04_De_Xuat_Mua_Hang'": {
+      "main": [
+        [
+          {
+            "node": "CODE_Process_DE04_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Process_DE04_Result": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_ORC_P6_Pause_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Get_P6_Approval_Decisions": {
+      "main": [
+        [
+          {
+            "node": "CODE_Filter_P6_Approval_Decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Filter_P6_Approval_Decisions": {
+      "main": [
+        [
+          {
+            "node": "MERGE_P6_Decisions_And_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Get_ORC_P6_Approval_Audit": {
+      "main": [
+        [
+          {
+            "node": "MERGE_P6_Decisions_And_Audit",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "MERGE_P6_Decisions_And_Audit": {
+      "main": [
+        [
+          {
+            "node": "CODE_Filter_Unprocessed_P6_Decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Filter_Unprocessed_P6_Decisions": {
+      "main": [
+        [
+          {
+            "node": "SWITCH_P6_Approval_Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SWITCH_P6_Approval_Decision": {
+      "main": [
+        [
+          {
+            "node": "CODE_Prepare_ORC_Resume_P6_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Prepare_ORC_Resume_P6_Audit": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_ORC_P6_Resume_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_ORC_P6_Resume_Audit": {
+      "main": [
+        [
+          {
+            "node": "CODE_Prepare_DE05_Supplier_Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Prepare_DE05_Supplier_Task": {
+      "main": [
+        [
+          {
+            "node": "EXECUTE_DE_OP_05_Lookup_Supplier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EXECUTE_DE_OP_05_Lookup_Supplier": {
+      "main": [
+        [
+          {
+            "node": "CODE_Process_DE05_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Process_DE05_Result": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_ORC_DE05_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_ORC_DE05_Audit": {
+      "main": [
+        [
+          {
+            "node": "IF_DE05_Supplier_Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_DE05_Supplier_Valid": {
+      "main": [
+        [
+          {
+            "node": "GS_Get_Approved_PO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Get_Approved_PO": {
+      "main": [
+        [
+          {
+            "node": "GS_Check_Existing_GRN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Check_Existing_GRN": {
+      "main": [
+        [
+          {
+            "node": "IF_GRN_Already_Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_GRN_Already_Exists": {
+      "main": [
+        [],
+        [
+          {
+            "node": "GS_Create_GRN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Create_GRN": {
+      "main": [
+        [
+          {
+            "node": "GS_Get_Item_Stock_After_GRN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Get_Item_Stock_After_GRN": {
+      "main": [
+        [
+          {
+            "node": "CODE_Calculate_Stock_After_GRN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Calculate_Stock_After_GRN": {
+      "main": [
+        [
+          {
+            "node": "GS_Update_Inventory_After_GRN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Update_Inventory_After_GRN": {
+      "main": [
+        [
+          {
+            "node": "CODE_Prepare_GRN_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Prepare_GRN_Audit": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_GRN_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_GRN_Audit": {
+      "main": [
+        [
+          {
+            "node": "GS_Get_Delivery_Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Create_Delivery_Record": {
+      "main": [
+        [
+          {
+            "node": "CODE_Normalize_Delivery_Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Get_Delivery_Record": {
+      "main": [
+        [
+          {
+            "node": "IF_Delivery_Record_Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Delivery_Record_Exists": {
+      "main": [
+        [
+          {
+            "node": "CODE_Normalize_Delivery_Record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GS_Create_Delivery_Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Normalize_Delivery_Record": {
+      "main": [
+        [
+          {
+            "node": "CODE_Prepare_DE03_Delivery_Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Prepare_DE03_Delivery_Task": {
+      "main": [
+        [
+          {
+            "node": "EXECUTE_DE_OP_03_Track_Delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EXECUTE_DE_OP_03_Track_Delivery": {
+      "main": [
+        [
+          {
+            "node": "CODE_Process_DE03_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Process_DE03_Result": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_ORC_DE03_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_ORC_DE03_Audit": {
+      "main": [
+        [
+          {
+            "node": "IF_DE03_Result_Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Prepare_ORC_DE03_Continue": {
+      "main": [
+        [
+          {
+            "node": "CODE_Prepare_ORC_Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Prepare_ORC_DE03_Pause": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_ORC_DE03_Pause_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_DE03_Result_Success": {
+      "main": [
+        [
+          {
+            "node": "CODE_Prepare_ORC_DE03_Continue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CODE_Prepare_ORC_DE03_Pause",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Prepare_ORC_Complete": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_ORC_DE03_Pause_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "45904b68-cbbb-4065-954e-11c6a83df2c2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d58426e777dd0c8d6f93d8aa82976f1a19a992b35778ade01ee30d97c4be5b8"
+  },
+  "nodeGroups": [],
+  "id": "iQhVhUxFEeMPmdck",
+  "tags": []
+}

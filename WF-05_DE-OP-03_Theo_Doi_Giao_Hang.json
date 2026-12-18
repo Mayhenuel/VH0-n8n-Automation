@@ -1,0 +1,2559 @@
+{
+  "name": "WF-05_DE-OP-03_Theo_Doi_Giao_Hang",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2df008e9-c64d-4c18-8bc3-687c503a325e",
+      "name": "Execute Sub-workflow Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9741f964-bf6d-4ea3-9736-0555dbce6baa",
+              "leftValue": "={{ Boolean(\n  $json.task_id &&\n  $json.case_id &&\n  $json.from === 'ORC-OP' &&\n  $json.to === 'DE-OP-03' &&\n  $json.intent === 'track_delivery' &&\n  $json.payload?.case_ref &&\n  $json.payload?.so_id &&\n  $json.payload?.ship_id &&\n  $json.constraints?.demo_data_only === true &&\n  $json.constraints?.write_mode === 'draft' &&\n  $json.constraints?.require_audit === true &&\n  $json.constraints?.human_approval_required_for_restricted_actions === true\n) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3fd1fdb7-959d-412b-a9f5-a1d2f0c4cdda",
+      "name": "IF_Validate_Task_Envelope"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1282510921,
+          "mode": "list",
+          "cachedResultName": "sheet_GiaoVan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1282510921"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ship_id",
+              "lookupValue": "={{ $json.payload.ship_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        -192
+      ],
+      "id": "e187e996-1269-4842-86f3-3b5dad6b6ee0",
+      "name": "GS_Read_GiaoVan_By_ShipRef",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "35bacfa3-d7dd-403f-a254-d5591ac8b569",
+              "leftValue": "={{ $json.ship_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        640,
+        -192
+      ],
+      "id": "b069ab56-591c-4d69-9ee4-86111053e687",
+      "name": "IF_Check_Shipment_Exists"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "53c740b3-6631-4ac6-9448-d415567e1457",
+              "name": "ship_id",
+              "value": "={{ $json.ship_id }}",
+              "type": "string"
+            },
+            {
+              "id": "561e81b9-833b-4f4d-b5e5-e994a91c4e8d",
+              "name": "so_id",
+              "value": "={{ $json.so_id }}",
+              "type": "string"
+            },
+            {
+              "id": "a9845623-ab2d-47e9-9ad0-fe7f23cfccc0",
+              "name": "=case_id",
+              "value": "={{ $json.case_id }}",
+              "type": "string"
+            },
+            {
+              "id": "3570fa91-e411-449e-9e33-7d330b279d16",
+              "name": "carrier",
+              "value": "={{ $json.carrier }}",
+              "type": "string"
+            },
+            {
+              "id": "229fee71-2435-4af4-a92a-e041e75fc3b6",
+              "name": "planned_date",
+              "value": "={{ $json.planned_date }}",
+              "type": "string"
+            },
+            {
+              "id": "3ca85c20-479e-4ca9-a7ab-8d1b0913cfc4",
+              "name": "commit_date",
+              "value": "={{ $json.commit_date }}",
+              "type": "string"
+            },
+            {
+              "id": "546bbd75-4829-4257-b84d-c373614e2f6e",
+              "name": "trang_thai_giao",
+              "value": "={{ $json.trang_thai_giao }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        864,
+        -272
+      ],
+      "id": "751806cd-9c10-4a13-9bd6-2ee8f7719eac",
+      "name": "Prepare_Delivery_Tracking_Data"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b79e5263-2e63-4bc4-82c8-0930f3da1032",
+              "name": "=delivery_variance_days",
+              "value": "={{\n  (() => {\n    const data = $('Prepare_Delivery_Tracking_Data').first().json;\n\n    if (!data.commit_date || !data.planned_date) return null;\n\n    const actual = new Date(data.commit_date);\n    const planned = new Date(data.planned_date);\n\n    if (isNaN(actual.getTime()) || isNaN(planned.getTime())) return null;\n\n    actual.setHours(0, 0, 0, 0);\n    planned.setHours(0, 0, 0, 0);\n\n    return Math.ceil((actual - planned) / 86400000);\n  })()\n}}",
+              "type": "number"
+            },
+            {
+              "id": "454131bc-a9ca-497a-be0d-0557dc8a4e28",
+              "name": "=delivery_performance",
+              "value": "={{\n  (() => {\n    const data = $('Prepare_Delivery_Tracking_Data').first().json;\n    const planned = new Date(data.planned_date);\n    const actual = data.commit_date ? new Date(data.commit_date) : null;\n    const today = new Date();\n\n    planned.setHours(0, 0, 0, 0);\n    today.setHours(0, 0, 0, 0);\n\n    if (isNaN(planned.getTime())) return 'loi_ngay_ke_hoach';\n\n    if (actual) {\n      actual.setHours(0, 0, 0, 0);\n\n      if (isNaN(actual.getTime())) return 'loi_ngay_thuc_te';\n\n      const variance = Math.ceil(\n        (actual.getTime() - planned.getTime()) / 86400000\n      );\n\n      return variance > 0\n        ? 'giao_tre'\n        : variance < 0\n          ? 'giao_som'\n          : 'giao_dung_han';\n    }\n\n    return today > planned\n      ? 'qua_han_chua_giao'\n      : 'chua_den_han';\n  })()\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1088,
+        -272
+      ],
+      "id": "513afa86-5118-453d-962a-518638862565",
+      "name": "Prepare_Delivery_Performance"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e5c66889-c3b6-429a-ae10-a33ea5bf6171",
+              "leftValue": "={{ \n  ['giao_tre', 'qua_han_chua_giao'].includes($json.delivery_performance)\n}}",
+              "rightValue": "giao_tre",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1312,
+        -272
+      ],
+      "id": "b18bade3-f931-4b91-af9c-d0bdda5c081a",
+      "name": "IF_Check_Delivery_Performance"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1c601a2-645a-41d0-a15d-529b7469af56",
+              "name": "case_id",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.case_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b9dbde51-8d3e-46b4-b484-7bf2b6f6a677",
+              "name": "so_id",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.so_id }}",
+              "type": "string"
+            },
+            {
+              "id": "8af8eb93-28d3-4297-aa34-c6b6686734e2",
+              "name": "ship_id",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.ship_id }}",
+              "type": "string"
+            },
+            {
+              "id": "50460ad3-28f7-40f9-b786-8f7a633fa339",
+              "name": "carrier",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.carrier }}",
+              "type": "string"
+            },
+            {
+              "id": "a60d44f9-49d3-4964-87d3-7fc9c9760890",
+              "name": "planned_date",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.planned_date }}",
+              "type": "string"
+            },
+            {
+              "id": "06771883-649d-464d-8129-9864383e5d6d",
+              "name": "commit_date",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.commit_date }}",
+              "type": "string"
+            },
+            {
+              "id": "6dde1751-ed39-48ee-9312-597b9c019085",
+              "name": "delivery_variance_days",
+              "value": "={{$('Prepare_Delivery_Performance').first().json.delivery_variance_days }}",
+              "type": "number"
+            },
+            {
+              "id": "aa64ebbd-06cd-432c-91a0-618bddfd8172",
+              "name": "alert_type",
+              "value": "delivery_delay",
+              "type": "string"
+            },
+            {
+              "id": "c82f952e-7f71-4f37-80f7-47c78ed187ea",
+              "name": "=alert_level",
+              "value": "warning",
+              "type": "string"
+            },
+            {
+              "id": "c73ca682-246a-46bf-8ecf-15116d1e05da",
+              "name": "alert_message",
+              "value": "=Đơn hàng giao trễ {{ $json.delivery_variance_days }} ngày so với kế hoạch.",
+              "type": "string"
+            },
+            {
+              "id": "a8f7532f-4e61-4749-a3d6-ecc1e3f3a8af",
+              "name": "approval_required",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1536,
+        -368
+      ],
+      "id": "2a154c49-19f7-41ec-9ced-f253e7d46af7",
+      "name": "Prepare_Delivery_Delay_Alert"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9f3ae6a8-870d-4b38-8335-2e49bec47b8d",
+              "name": "event_id",
+              "value": "={{ 'EVT-OP-03-' + $execution.id + '-DELAY' }}",
+              "type": "string"
+            },
+            {
+              "id": "f5782d77-97d9-4095-9fdc-8871c8822e34",
+              "name": "=case_id",
+              "value": "={{ $('Prepare_Delivery_Delay_Alert').first().json.case_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b74e8032-8986-4f5c-bdf3-1c9d4ee93c00",
+              "name": "de_id",
+              "value": "DE-OP-03",
+              "type": "string"
+            },
+            {
+              "id": "036e354a-2fa9-4776-996c-ee0c961bf478",
+              "name": "action",
+              "value": "={{   $json.alert_type === 'giao_tre'     ? 'create_delivery_delay_alert'     : 'create_overdue_undelivered_alert' }}",
+              "type": "string"
+            },
+            {
+              "id": "90a88de6-3f9f-46f5-ac59-b0f9b33e107e",
+              "name": "=actor",
+              "value": "n8n_DE-OP-03",
+              "type": "string"
+            },
+            {
+              "id": "830b8024-d051-4b04-abf9-b1fa56a13125",
+              "name": "timestamp",
+              "value": "={{ $now.toFormat('HH:mm:ss - dd/MM/yyyy') }}",
+              "type": "string"
+            },
+            {
+              "id": "514c8135-956c-4a0f-bf38-b6b22e3b3a4a",
+              "name": "ref",
+              "value": "={{ $('Prepare_Delivery_Delay_Alert').first().json.ship_id }}",
+              "type": "string"
+            },
+            {
+              "id": "efb10b91-40f8-4d9a-a672-2097ec88a92b",
+              "name": "result",
+              "value": "={{\n  'alert_type=' + $json.alert_type +\n  '; delivery_variance_days=' + ($json.delivery_variance_days ?? 'N/A') +\n  '; alert_level=' + $json.alert_level +\n  '; alert_draft_created'\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1760,
+        -368
+      ],
+      "id": "f151bbde-c48d-4c60-9f81-a2ad43505bc5",
+      "name": "Prepare_Delivery_Delay_Audit"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $('Prepare_Delivery_Delay_Audit').first().json.event_id }}",
+            "case_id": "={{ $('Prepare_Delivery_Delay_Audit').first().json.case_id }}",
+            "de_id": "={{ $('Prepare_Delivery_Delay_Audit').first().json.de_id }}",
+            "action": "={{ $('Prepare_Delivery_Delay_Audit').first().json.action }}",
+            "actor": "={{ $('Prepare_Delivery_Delay_Audit').first().json.actor }}",
+            "timestamp": "={{ $('Prepare_Delivery_Delay_Audit').first().json.timestamp }}",
+            "ref": "={{ $('Prepare_Delivery_Delay_Audit').first().json.ref }}",
+            "result": "={{ $('Prepare_Delivery_Delay_Audit').first().json.result }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1984,
+        -368
+      ],
+      "id": "e1363d95-06a6-441e-808f-4f67bdafdc37",
+      "name": "GS_Append_Delivery_Delay_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "604695e7-da59-4d97-9635-e62b93ebb702",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "193633de-d158-4d10-a6c1-911885a41725",
+              "name": "output_ref",
+              "value": "={{ $('Prepare_Delivery_Delay_Alert').first().json.ship_id }}",
+              "type": "string"
+            },
+            {
+              "id": "dac8e570-ea8a-4cd7-ac44-17690ba11008",
+              "name": "audit_id",
+              "value": "={{ $('Prepare_Delivery_Delay_Audit').first().json.event_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ac212d87-27eb-45ee-b0c2-e733f894b99c",
+              "name": "needs_human",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "cf03ae15-dd4c-4f7c-8db9-c1435dbe00ec",
+              "name": "case_id",
+              "value": "={{ $('Prepare_Delivery_Delay_Alert').first().json.case_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ac32f623-ad60-43be-91a3-fccb36758692",
+              "name": "so_id",
+              "value": "={{ $('Prepare_Delivery_Delay_Alert').first().json.so_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b9e08f49-b497-4263-828c-0b2256fb8893",
+              "name": "ship_id",
+              "value": "={{ $('Prepare_Delivery_Delay_Alert').first().json.ship_id }}",
+              "type": "string"
+            },
+            {
+              "id": "8ca23fb4-1735-44af-8c0e-6454cda0ef12",
+              "name": "alert_type",
+              "value": "={{ $('Prepare_Delivery_Delay_Alert').first().json.alert_type }}",
+              "type": "string"
+            },
+            {
+              "id": "7902eb73-8d47-409a-ad0a-c7a5aaafe850",
+              "name": "=alert_level",
+              "value": "warning",
+              "type": "string"
+            },
+            {
+              "id": "77a78a5f-f27a-4b4d-93ad-47a826d7312a",
+              "name": "delivery_variance_days",
+              "value": "={{ $('Prepare_Delivery_Delay_Alert').first().json.delivery_variance_days }}",
+              "type": "number"
+            },
+            {
+              "id": "ba4447ef-eb3e-4c22-ae30-d99d4043f441",
+              "name": "approval_required",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "038e0531-c367-4316-8e9f-c740baa24443",
+              "name": "message",
+              "value": "={{\n  $('Prepare_Delivery_Delay_Alert').first().json.alert_type === 'giao_tre'\n    ? 'Đơn hàng đã giao trễ so với kế hoạch. Cảnh báo đã được tạo và ghi Audit.'\n    : 'Đơn hàng đã quá hạn nhưng chưa được giao. Cảnh báo đã được tạo và ghi Audit.'\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2208,
+        -368
+      ],
+      "id": "cc7b3b13-36d4-41dd-851c-fdb51d8107fb",
+      "name": "Prepare_Delivery_Delay_Result"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1c601a2-645a-41d0-a15d-529b7469af56",
+              "name": "case_id",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.case_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b9dbde51-8d3e-46b4-b484-7bf2b6f6a677",
+              "name": "so_id",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.so_id }}",
+              "type": "string"
+            },
+            {
+              "id": "8af8eb93-28d3-4297-aa34-c6b6686734e2",
+              "name": "ship_id",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.ship_id }}",
+              "type": "string"
+            },
+            {
+              "id": "50460ad3-28f7-40f9-b786-8f7a633fa339",
+              "name": "carrier",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.carrier }}",
+              "type": "string"
+            },
+            {
+              "id": "a60d44f9-49d3-4964-87d3-7fc9c9760890",
+              "name": "planned_date",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.planned_date }}",
+              "type": "string"
+            },
+            {
+              "id": "06771883-649d-464d-8129-9864383e5d6d",
+              "name": "commit_date",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.commit_date }}",
+              "type": "string"
+            },
+            {
+              "id": "e3cf296e-cbc4-4a12-b669-7b6b687117ce",
+              "name": "delivery_performance",
+              "value": "={{$('Prepare_Delivery_Performance').first().json.delivery_performance }}",
+              "type": "string"
+            },
+            {
+              "id": "6dde1751-ed39-48ee-9312-597b9c019085",
+              "name": "delivery_variance_days",
+              "value": "={{$('Prepare_Delivery_Performance').first().json.delivery_variance_days }}",
+              "type": "number"
+            },
+            {
+              "id": "aa64ebbd-06cd-432c-91a0-618bddfd8172",
+              "name": "alert_required",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "c73ca682-246a-46bf-8ecf-15116d1e05da",
+              "name": "message",
+              "value": "={{\n  $json.delivery_performance === 'chua_den_han'\n    ? 'Đơn hàng chưa được giao nhưng vẫn còn trong thời hạn kế hoạch. Tiếp tục theo dõi.'\n    : $json.delivery_performance === 'giao_som'\n      ? 'Đơn hàng đã được giao sớm hơn kế hoạch.'\n      : $json.delivery_performance === 'giao_dung_han'\n        ? 'Đơn hàng đã được giao đúng hạn.'\n        : 'Trạng thái giao hàng cần được kiểm tra lại.'\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1488,
+        -96
+      ],
+      "id": "befb3d2a-c56f-41fd-b3d3-bc98ddcd24a0",
+      "name": "Prepare_Normal_Delivery_Result"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf7b1051-f60a-4350-b886-280a670b4103",
+              "name": "event_id",
+              "value": "={{ 'EVT-OP-03-' + $execution.id + '-NORMAL' }}",
+              "type": "string"
+            },
+            {
+              "id": "dc8682b0-fe0e-4afb-9616-dee9650bb957",
+              "name": "case_id",
+              "value": "={{ $('Prepare_Normal_Delivery_Result').first().json.case_id }}",
+              "type": "string"
+            },
+            {
+              "id": "299b43ff-0270-4080-9f78-27ff43affb62",
+              "name": "de_id",
+              "value": "DE-OP-03",
+              "type": "string"
+            },
+            {
+              "id": "7e9bcfd0-81ce-43c6-9898-09b25c07e985",
+              "name": "action",
+              "value": "record_delivery_tracking",
+              "type": "string"
+            },
+            {
+              "id": "51f1c855-d3cf-4332-8585-43cf61ee4a20",
+              "name": "actor",
+              "value": "n8n_DE-OP-03",
+              "type": "string"
+            },
+            {
+              "id": "e987721d-298a-44d4-a282-9a2dc523247c",
+              "name": "timestamp",
+              "value": "={{ $now.toFormat('HH:mm:ss - dd/MM/yyyy') }}",
+              "type": "string"
+            },
+            {
+              "id": "dc30163a-af75-4bea-a55c-cf84eb3ec8d8",
+              "name": "ref",
+              "value": "={{ $('Prepare_Normal_Delivery_Result').first().json.ship_id }}",
+              "type": "string"
+            },
+            {
+              "id": "12182104-580b-465f-afd7-3c71aa357e24",
+              "name": "result",
+              "value": "={{ 'delivery_performance=' + $('Prepare_Normal_Delivery_Result').first().json.delivery_performance + '; variance_days=' + $('Prepare_Normal_Delivery_Result').first().json.delivery_variance_days }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1712,
+        -96
+      ],
+      "id": "69c1b6b0-b392-4649-9490-5b18288c012b",
+      "name": "Prepare_Normal_Delivery_Audit"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $('Prepare_Normal_Delivery_Audit').first().json.event_id }}",
+            "case_id": "={{ $('Prepare_Normal_Delivery_Audit').first().json.case_id }}",
+            "de_id": "={{ $('Prepare_Normal_Delivery_Audit').first().json.de_id }}",
+            "action": "=\t{{ $('Prepare_Normal_Delivery_Audit').first().json.action }}",
+            "actor": "={{ $('Prepare_Normal_Delivery_Audit').first().json.actor }}",
+            "timestamp": "=\t{{ $('Prepare_Normal_Delivery_Audit').first().json.timestamp }}",
+            "ref": "=\t{{ $('Prepare_Normal_Delivery_Audit').first().json.ref }}",
+            "result": "={{ $('Prepare_Normal_Delivery_Audit').first().json.result }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1936,
+        -96
+      ],
+      "id": "79526cde-ef67-4395-a4bf-e0a93659c1c4",
+      "name": "GS_Append_Normal_Delivery_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "604695e7-da59-4d97-9635-e62b93ebb702",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "193633de-d158-4d10-a6c1-911885a41725",
+              "name": "output_ref",
+              "value": "={{ $('Prepare_Normal_Delivery_Result').first().json.ship_id }}",
+              "type": "string"
+            },
+            {
+              "id": "dac8e570-ea8a-4cd7-ac44-17690ba11008",
+              "name": "audit_id",
+              "value": "={{ $('Prepare_Normal_Delivery_Audit').first().json.event_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ac212d87-27eb-45ee-b0c2-e733f894b99c",
+              "name": "needs_human",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "cf03ae15-dd4c-4f7c-8db9-c1435dbe00ec",
+              "name": "case_id",
+              "value": "={{ $('Prepare_Normal_Delivery_Result').first().json.case_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ac32f623-ad60-43be-91a3-fccb36758692",
+              "name": "so_id",
+              "value": "={{ $('Prepare_Normal_Delivery_Result').first().json.so_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b9e08f49-b497-4263-828c-0b2256fb8893",
+              "name": "ship_id",
+              "value": "={{ $('Prepare_Normal_Delivery_Result').first().json.ship_id }}",
+              "type": "string"
+            },
+            {
+              "id": "8ca23fb4-1735-44af-8c0e-6454cda0ef12",
+              "name": "delivery_performance",
+              "value": "={{ $('Prepare_Normal_Delivery_Result').first().json.delivery_performance }}",
+              "type": "string"
+            },
+            {
+              "id": "7902eb73-8d47-409a-ad0a-c7a5aaafe850",
+              "name": "alert_required",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "77a78a5f-f27a-4b4d-93ad-47a826d7312a",
+              "name": "delivery_variance_days",
+              "value": "={{ $('Prepare_Normal_Delivery_Result').first().json.delivery_variance_days }}",
+              "type": "number"
+            },
+            {
+              "id": "ba4447ef-eb3e-4c22-ae30-d99d4043f441",
+              "name": "approval_required",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "038e0531-c367-4316-8e9f-c740baa24443",
+              "name": "message",
+              "value": "Đã phát hiện đơn hàng giao trễ và tạo bản nháp cảnh báo. Chờ người có thẩm quyền xem xét.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2160,
+        -80
+      ],
+      "id": "74da9fac-2636-42d6-87d1-bf1e9d2eceba",
+      "name": "Prepare_Normal_Delivery_Final_Result"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3936b5eb-686c-491f-9a43-677a5dd6af39",
+              "name": "event_id",
+              "value": "={{ 'EVT-OP-03-' + $execution.id + '-NO-SHIP' }}",
+              "type": "string"
+            },
+            {
+              "id": "be019e2c-38c6-48da-a8b0-13231c6e156d",
+              "name": "case_id",
+              "value": "={{ $json.case.id }}",
+              "type": "string"
+            },
+            {
+              "id": "9bc52caa-1a40-4559-94f9-47b755c96eb2",
+              "name": "de_id",
+              "value": "DE-OP-03",
+              "type": "string"
+            },
+            {
+              "id": "6e928aaa-992a-4f8b-8518-8b81d9d1b323",
+              "name": "action",
+              "value": "reject_missing_shipment",
+              "type": "string"
+            },
+            {
+              "id": "5b9ac8bf-ed59-4e5e-bd17-f26ce06081e6",
+              "name": "actor",
+              "value": "n8n_DE-OP-03",
+              "type": "string"
+            },
+            {
+              "id": "0bfc7064-f6e6-4a62-9db3-cff5e7466355",
+              "name": "timestamp",
+              "value": "={{ $now.toFormat('HH:mm:ss - dd/MM/yyyy') }}",
+              "type": "string"
+            },
+            {
+              "id": "588cb77b-d8e4-40f9-bded-d78319c2ce75",
+              "name": "ref",
+              "value": "={{ $json.payload.ref }}",
+              "type": "string"
+            },
+            {
+              "id": "ceb99f40-38ac-41a9-bfa2-c7e63c734548",
+              "name": "result",
+              "value": "rejected; reason=shipment_not_found; no_alert_created",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        864,
+        -96
+      ],
+      "id": "343209e4-78bb-43f6-936c-3df089a487a0",
+      "name": "Prepare_Shipment_Not_Found_Audit"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $('Prepare_Shipment_Not_Found_Audit').first().json.event_id }}",
+            "case_id": "=\t{{ $('Prepare_Shipment_Not_Found_Audit').first().json.case_id }}",
+            "de_id": "={{ $('Prepare_Shipment_Not_Found_Audit').first().json.de_id }}",
+            "action": "={{ $('Prepare_Shipment_Not_Found_Audit').first().json.action }}",
+            "actor": "={{ $('Prepare_Shipment_Not_Found_Audit').first().json.actor }}",
+            "timestamp": "={{ $('Prepare_Shipment_Not_Found_Audit').first().json.timestamp }}",
+            "ref": "={{ $('Prepare_Shipment_Not_Found_Audit').first().json.ref }}",
+            "result": "={{ $('Prepare_Shipment_Not_Found_Audit').first().json.result }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1072,
+        -96
+      ],
+      "id": "b9dc55af-bfdf-4dea-8874-0b1341a9ff19",
+      "name": "GS_Append_Shipment_Not_Found_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "604695e7-da59-4d97-9635-e62b93ebb702",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "193633de-d158-4d10-a6c1-911885a41725",
+              "name": "output_ref",
+              "value": "={{ $('Prepare_Shipment_Not_Found_Audit').first().json.ref }}",
+              "type": "string"
+            },
+            {
+              "id": "dac8e570-ea8a-4cd7-ac44-17690ba11008",
+              "name": "audit_id",
+              "value": "={{ $('Prepare_Shipment_Not_Found_Audit').first().json.event_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ac212d87-27eb-45ee-b0c2-e733f894b99c",
+              "name": "needs_human",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "cf03ae15-dd4c-4f7c-8db9-c1435dbe00ec",
+              "name": "case_id",
+              "value": "={{ $json.case_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ac32f623-ad60-43be-91a3-fccb36758692",
+              "name": "event_id",
+              "value": "={{ $json.event_id}}",
+              "type": "string"
+            },
+            {
+              "id": "b9e08f49-b497-4263-828c-0b2256fb8893",
+              "name": "result_id",
+              "value": "={{ $json.result }}",
+              "type": "string"
+            },
+            {
+              "id": "4001a5ce-26b4-4779-be79-04c5bc218c33",
+              "name": "error_code",
+              "value": "shipment_not_found",
+              "type": "string"
+            },
+            {
+              "id": "038e0531-c367-4316-8e9f-c740baa24443",
+              "name": "message",
+              "value": "Không tìm thấy mã giao hàng trong sheet_GiaoVan. Chưa tạo cảnh báo giao hàng.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1280,
+        0
+      ],
+      "id": "28a0ac59-842a-44ee-83e2-cd527757eceb",
+      "name": "Prepare_Shipment_Not_Found_Result"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3936b5eb-686c-491f-9a43-677a5dd6af39",
+              "name": "event_id",
+              "value": "={{ 'EVT-OP-03-' + $execution.id + '-INVALID' }}",
+              "type": "string"
+            },
+            {
+              "id": "be019e2c-38c6-48da-a8b0-13231c6e156d",
+              "name": "case_id",
+              "value": "={{ $json.case_id || 'UNKNOWN' }}",
+              "type": "string"
+            },
+            {
+              "id": "9bc52caa-1a40-4559-94f9-47b755c96eb2",
+              "name": "de_id",
+              "value": "DE-OP-03",
+              "type": "string"
+            },
+            {
+              "id": "6e928aaa-992a-4f8b-8518-8b81d9d1b323",
+              "name": "action",
+              "value": "reject_invalid_task",
+              "type": "string"
+            },
+            {
+              "id": "5b9ac8bf-ed59-4e5e-bd17-f26ce06081e6",
+              "name": "actor",
+              "value": "n8n_DE-OP-03",
+              "type": "string"
+            },
+            {
+              "id": "0bfc7064-f6e6-4a62-9db3-cff5e7466355",
+              "name": "timestamp",
+              "value": "={{ $now.toFormat('HH:mm:ss - dd/MM/yyyy') }}",
+              "type": "string"
+            },
+            {
+              "id": "588cb77b-d8e4-40f9-bded-d78319c2ce75",
+              "name": "ref",
+              "value": "={{ $json.task_id || 'UNKNOWN_TASK' }}",
+              "type": "string"
+            },
+            {
+              "id": "ceb99f40-38ac-41a9-bfa2-c7e63c734548",
+              "name": "rejected; reason=invalid_task_envelope; no_tracking_performed",
+              "value": "rejected; reason=shipment_not_found; no_alert_created",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        128
+      ],
+      "id": "b167611a-6845-417d-9554-b30563b253c1",
+      "name": "Prepare_Invalid_Task_Audit"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $('Prepare_Invalid_Task_Audit').first().json.event_id }}",
+            "case_id": "={{ $('Prepare_Invalid_Task_Audit').first().json.case_id }}",
+            "de_id": "={{ $('Prepare_Invalid_Task_Audit').first().json.de_id }}",
+            "action": "={{ $('Prepare_Invalid_Task_Audit').first().json.action }}",
+            "actor": "={{ $('Prepare_Invalid_Task_Audit').first().json.actor }}",
+            "timestamp": "={{ $('Prepare_Invalid_Task_Audit').first().json.timestamp }}",
+            "ref": "={{ $('Prepare_Invalid_Task_Audit').first().json.ref }}",
+            "result": "={{ $('Prepare_Invalid_Task_Audit').first().json.result }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        240
+      ],
+      "id": "872a60c8-c107-4789-8ec6-01c7e4995fb0",
+      "name": "GS_Append_Invalid_Task_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "604695e7-da59-4d97-9635-e62b93ebb702",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "193633de-d158-4d10-a6c1-911885a41725",
+              "name": "output_ref",
+              "value": "={{ $('Prepare_Invalid_Task_Audit').first().json.ref }}",
+              "type": "string"
+            },
+            {
+              "id": "dac8e570-ea8a-4cd7-ac44-17690ba11008",
+              "name": "audit_id",
+              "value": "={{ $('Prepare_Invalid_Task_Audit').first().json.event_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ac212d87-27eb-45ee-b0c2-e733f894b99c",
+              "name": "needs_human",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "cf03ae15-dd4c-4f7c-8db9-c1435dbe00ec",
+              "name": "case_id",
+              "value": "={{ $('Prepare_Invalid_Task_Audit').first().json.case_id }}",
+              "type": "string"
+            },
+            {
+              "id": "4001a5ce-26b4-4779-be79-04c5bc218c33",
+              "name": "error_code",
+              "value": "invalid_task_envelope",
+              "type": "string"
+            },
+            {
+              "id": "18b25c9b-d5d3-469a-b471-3bfabbefbb80",
+              "name": "task_id",
+              "value": "={{ $('Prepare_Invalid_Task_Audit').first().json.ref }}",
+              "type": "string"
+            },
+            {
+              "id": "038e0531-c367-4316-8e9f-c740baa24443",
+              "name": "message",
+              "value": "Không tìm thấy mã giao hàng trong sheet_GiaoVan. Chưa tạo cảnh báo giao hàng.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        336
+      ],
+      "id": "1f850113-40f9-4a50-b388-d17d800f9e57",
+      "name": "Prepare_Invalid_Task_Result"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "74e65e73-8206-41ee-8fb1-2038c55cd585",
+              "name": "case_ref",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.case_id }}",
+              "type": "string"
+            },
+            {
+              "id": "72904b26-d8a1-4081-b977-4d031ef72c17",
+              "name": "ship_ref",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.ship_id }}",
+              "type": "string"
+            },
+            {
+              "id": "f1c39ffe-a89f-4b9d-b3aa-712f716e0a9b",
+              "name": "trang_thai_giao",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.trang_thai_giao }}",
+              "type": "string"
+            },
+            {
+              "id": "f32f4d7b-489c-443a-bec7-c55df91a61de",
+              "name": "moc_cam_ket",
+              "value": "=\t{{ $('Prepare_Delivery_Tracking_Data').first().json.commit_date }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1328,
+        -544
+      ],
+      "id": "ba53a111-cd37-44ae-b539-8e70a50ba94d",
+      "name": "Prepare_OUT_M0"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1314319377,
+          "mode": "list",
+          "cachedResultName": "OUT_VH0_to_M0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1314319377"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "case_ref": "={{ $('Prepare_OUT_M0').first().json.case_ref }}",
+            "ship_ref": "={{ $('Prepare_OUT_M0').first().json.ship_ref }}",
+            "trang_thai_giao": "={{ $('Prepare_OUT_M0').first().json.trang_thai_giao }}",
+            "moc_cam_ket": "={{ $('Prepare_OUT_M0').first().json.moc_cam_ket }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "case_ref",
+              "displayName": "case_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ship_ref",
+              "displayName": "ship_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "trang_thai_giao",
+              "displayName": "trang_thai_giao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "moc_cam_ket",
+              "displayName": "moc_cam_ket",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1536,
+        -544
+      ],
+      "id": "6be3e18d-cc9e-465c-90cc-519e8cc81704",
+      "name": "GS_Append_OUT_M0",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a2ff80bd-6c51-4324-917b-6ccd823a390f",
+              "name": "event_id",
+              "value": "={{ 'EVT-OUT-M0-' + $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "2e1c452f-19f8-4259-a56e-c78036dde3e8",
+              "name": "case_id",
+              "value": "={{ $('Prepare_OUT_M0').first().json.case_ref }}",
+              "type": "string"
+            },
+            {
+              "id": "14686098-3d6f-47f6-a1a1-49724f2f3edb",
+              "name": "de_id",
+              "value": "DE-OP-03",
+              "type": "string"
+            },
+            {
+              "id": "04b38158-1b84-4921-8016-f57c3af9f90d",
+              "name": "action",
+              "value": "publish_out_m0",
+              "type": "string"
+            },
+            {
+              "id": "fc6f2f1e-f221-417a-baf5-fe8e0876ef93",
+              "name": "actor",
+              "value": "n8n_DE-OP-03",
+              "type": "string"
+            },
+            {
+              "id": "c867f322-168d-4fa5-adae-55eef493e2cb",
+              "name": "=timestamp",
+              "value": "={{ $now.toFormat('HH:MM:ss - dd/MM/yyyy') }}",
+              "type": "string"
+            },
+            {
+              "id": "2f5e2ca7-b6fc-4b3c-a77b-5b477c1bd9bf",
+              "name": "ref",
+              "value": "={{ $('Prepare_OUT_M0').first().json.ship_ref }}",
+              "type": "string"
+            },
+            {
+              "id": "1b1265e4-22d8-4ee0-9624-b1a45a25d42b",
+              "name": "result",
+              "value": "={{ 'published; destination=OUT_VH0_to_M0; case_ref=' + $('Prepare_OUT_M0').first().json.case_ref }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1760,
+        -544
+      ],
+      "id": "393bcfd3-0f38-471e-a74a-1afaed9cd3fb",
+      "name": "Prepare_OUT_M0_Audit"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $('Prepare_OUT_M0_Audit').first().json.event_id }}",
+            "case_id": "={{ $('Prepare_OUT_M0_Audit').first().json.case_id }}",
+            "de_id": "={{ $('Prepare_OUT_M0_Audit').first().json.de_id }}",
+            "action": "={{ $('Prepare_OUT_M0_Audit').first().json.action }}",
+            "actor": "={{ $('Prepare_OUT_M0_Audit').first().json.actor }}",
+            "timestamp": "={{ $('Prepare_OUT_M0_Audit').first().json.timestamp }}",
+            "ref": "={{ $('Prepare_OUT_M0_Audit').first().json.ref }}",
+            "result": "={{ $('Prepare_OUT_M0_Audit').first().json.result }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1984,
+        -544
+      ],
+      "id": "235b0d22-50d7-4eca-905a-7b5722b15053",
+      "name": "GS_Append_OUT_M0_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first()?.json ?? {};\n\nreturn [{\n  json: {\n    case_ref: data.case_id ?? data.case_ref ?? null,\n    vinv_id: data.vinv_id ?? null,\n    po_ref: data.po_id ?? data.po_ref ?? null,\n    grn_ref: data.grn_id ?? data.grn_ref ?? null,\n    vend_ref: data.vend_id ?? data.vend_ref ?? null,\n    ket_qua_doi_soat: data.ket_qua_doi_soat ?? null,\n    trang_thai: \"pending_source_validation\",\n    ready_to_publish: false\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2208,
+        -544
+      ],
+      "id": "7bda6162-b27c-43e8-ab0a-b140e2e7f7d1",
+      "name": "Prepare_OUT_TH0"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "359e9b5d-3177-41e8-bed5-b6284dbe689d",
+              "leftValue": "={{ \n  !!$json.case_ref &&\n  !!$json.vinv_id &&\n  !!$json.po_ref &&\n  !!$json.grn_ref &&\n  !!$json.vend_ref &&\n  !!$json.ket_qua_doi_soat\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2432,
+        -544
+      ],
+      "id": "4439b1d6-fd43-46ee-912b-04bfd381c383",
+      "name": "IF_Check_OUT_TH0_Ready"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first()?.json ?? {};\n\nconst missing = [\n  ['case_ref', data.case_ref],\n  ['vinv_id', data.vinv_id],\n  ['po_ref', data.po_ref],\n  ['grn_ref', data.grn_ref],\n  ['vend_ref', data.vend_ref],\n  ['ket_qua_doi_soat', data.ket_qua_doi_soat]\n]\n.filter(([_, value]) => value === null || value === undefined || value === '')\n.map(([field]) => field);\n\nreturn [{\n  json: {\n    event_id: `EVT-OUT-TH0-NOT-READY-${$execution.id}`,\n    case_id: data.case_ref ?? null,\n    de_id: 'DE-OP-03',\n    action: 'validate_out_th0',\n    actor: 'n8n_DE-OP-03',\n    timestamp: $now.toFormat('HH:mm:ss - dd/MM/yyyy'),\n    ref: data.po_ref ?? null,\n    result: `not_ready; missing_fields=${missing.join(',')}`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2656,
+        -448
+      ],
+      "id": "65d59aa9-9d68-4212-8cb5-900dabef0a41",
+      "name": "Prepare_OUT_TH0_Not_Ready_Audit"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $json.event_id }}",
+            "case_id": "={{ $json.case_id }}",
+            "de_id": "={{ $json.de_id }}",
+            "action": "={{ $json.action }}",
+            "actor": "={{ $json.actor }}",
+            "timestamp": "={{ $json.timestamp }}",
+            "ref": "={{ $json.ref }}",
+            "result": "={{ $json.result }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2880,
+        -448
+      ],
+      "id": "8dc3f74c-b4dd-4b58-bb6c-a8c276c84fd0",
+      "name": "GS_Append_OUT_TH0_Not_Ready_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const audit = $('Prepare_OUT_TH0_Not_Ready_Audit').first().json;\n\nreturn [{\n  json: {\n    status: 'not_ready',\n    output_ref: null,\n    audit_id: audit.event_id,\n    needs_human: true,\n    case_id: audit.case_id,\n    error_code: 'OUT_TH0_SOURCE_INCOMPLETE',\n    message: 'Chưa đủ dữ liệu nguồn để xuất OUT_VH0_to_TH0.',\n    missing_fields: audit.result\n      .replace('not_ready; missing_fields=', '')\n      .split(',')\n      .filter(Boolean)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3168,
+        -448
+      ],
+      "id": "2957737d-5b63-4762-a855-eb9cdbdfc181",
+      "name": "Prepare_OUT_TH0_Not_Ready_Result"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8d454cbe-cefb-49c9-9926-48d0fe922bae",
+              "name": "case_ref",
+              "value": "={{ $json.case_ref }}",
+              "type": "string"
+            },
+            {
+              "id": "42cc49a1-912a-4d0b-928d-3d09a1f91ab3",
+              "name": "vinv_id",
+              "value": "={{ $json.vinv_id }}",
+              "type": "string"
+            },
+            {
+              "id": "1da58b0c-8156-4816-8b09-ba284928a74c",
+              "name": "po_ref",
+              "value": "={{ $json.po_ref }}",
+              "type": "string"
+            },
+            {
+              "id": "f8ee8ead-e775-49ac-8ee2-d98bfbe80a31",
+              "name": "grn_ref",
+              "value": "={{ $json.grn_ref }}",
+              "type": "string"
+            },
+            {
+              "id": "6eccddc1-9c2f-4471-b9f8-800317279c69",
+              "name": "vend_ref",
+              "value": "={{ $json.vend_ref }}",
+              "type": "string"
+            },
+            {
+              "id": "db4c5157-795c-415e-9240-5d6be49deb8d",
+              "name": "ket_qua_doi_soat",
+              "value": "={{ $json.ket_qua_doi_soat }}",
+              "type": "string"
+            },
+            {
+              "id": "a36aa497-e4b2-4636-99a3-b25f454b3af4",
+              "name": "trang_thai",
+              "value": "ready_for_handoff",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2656,
+        -640
+      ],
+      "id": "7c462a0d-b3f7-4dc7-a834-5a1ad6026369",
+      "name": "Prepare_OUT_TH0_Publish"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1998485701,
+          "mode": "list",
+          "cachedResultName": "OUT_VH0_to_TH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1998485701"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "case_ref": "={{ $('Prepare_OUT_TH0_Publish').first().json.case_ref }}",
+            "vinv_id": "={{ $('Prepare_OUT_TH0_Publish').first().json.vinv_id }}",
+            "po_ref": "={{ $('Prepare_OUT_TH0_Publish').first().json.po_ref }}",
+            "grn_ref": "={{ $('Prepare_OUT_TH0_Publish').first().json.grn_ref }}",
+            "vend_ref": "={{ $('Prepare_OUT_TH0_Publish').first().json.vend_ref }}",
+            "ket_qua_doi_soat": "={{ $('Prepare_OUT_TH0_Publish').first().json.ket_qua_doi_soat }}",
+            "trang_thai": "={{ $('Prepare_OUT_TH0_Publish').first().json.trang_thai }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "case_ref",
+              "displayName": "case_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "vinv_id",
+              "displayName": "vinv_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "po_ref",
+              "displayName": "po_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "grn_ref",
+              "displayName": "grn_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "vend_ref",
+              "displayName": "vend_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ket_qua_doi_soat",
+              "displayName": "ket_qua_doi_soat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "trang_thai",
+              "displayName": "trang_thai",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2880,
+        -640
+      ],
+      "id": "3b83ade0-73fe-441c-9ac7-99b47aa809af",
+      "name": "GS_Append_OUT_TH0",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Execute Sub-workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "IF_Validate_Task_Envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Validate_Task_Envelope": {
+      "main": [
+        [
+          {
+            "node": "GS_Read_GiaoVan_By_ShipRef",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare_Invalid_Task_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Read_GiaoVan_By_ShipRef": {
+      "main": [
+        [
+          {
+            "node": "IF_Check_Shipment_Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Check_Shipment_Exists": {
+      "main": [
+        [
+          {
+            "node": "Prepare_Delivery_Tracking_Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare_Shipment_Not_Found_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_Delivery_Tracking_Data": {
+      "main": [
+        [
+          {
+            "node": "Prepare_Delivery_Performance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_Delivery_Performance": {
+      "main": [
+        [
+          {
+            "node": "IF_Check_Delivery_Performance",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare_OUT_M0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Check_Delivery_Performance": {
+      "main": [
+        [
+          {
+            "node": "Prepare_Delivery_Delay_Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare_Normal_Delivery_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_Delivery_Delay_Alert": {
+      "main": [
+        [
+          {
+            "node": "Prepare_Delivery_Delay_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_Delivery_Delay_Audit": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_Delivery_Delay_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_Delivery_Delay_Audit": {
+      "main": [
+        [
+          {
+            "node": "Prepare_Delivery_Delay_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_Normal_Delivery_Result": {
+      "main": [
+        [
+          {
+            "node": "Prepare_Normal_Delivery_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_Normal_Delivery_Audit": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_Normal_Delivery_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_Normal_Delivery_Audit": {
+      "main": [
+        [
+          {
+            "node": "Prepare_Normal_Delivery_Final_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_Shipment_Not_Found_Audit": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_Shipment_Not_Found_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_Shipment_Not_Found_Audit": {
+      "main": [
+        [
+          {
+            "node": "Prepare_Shipment_Not_Found_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_Invalid_Task_Audit": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_Invalid_Task_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_Invalid_Task_Audit": {
+      "main": [
+        [
+          {
+            "node": "Prepare_Invalid_Task_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_OUT_M0": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_OUT_M0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_OUT_M0": {
+      "main": [
+        [
+          {
+            "node": "Prepare_OUT_M0_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_OUT_M0_Audit": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_OUT_M0_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_OUT_M0_Audit": {
+      "main": [
+        [
+          {
+            "node": "Prepare_OUT_TH0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_OUT_TH0": {
+      "main": [
+        [
+          {
+            "node": "IF_Check_OUT_TH0_Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Check_OUT_TH0_Ready": {
+      "main": [
+        [
+          {
+            "node": "Prepare_OUT_TH0_Publish",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare_OUT_TH0_Not_Ready_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_OUT_TH0_Not_Ready_Audit": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_OUT_TH0_Not_Ready_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_OUT_TH0_Not_Ready_Audit": {
+      "main": [
+        [
+          {
+            "node": "Prepare_OUT_TH0_Not_Ready_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_OUT_TH0_Publish": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_OUT_TH0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "07d60b1c-9aff-4dec-a7dc-e05a139f2cc1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d58426e777dd0c8d6f93d8aa82976f1a19a992b35778ade01ee30d97c4be5b8"
+  },
+  "nodeGroups": [],
+  "id": "IvDfnoWTmkacFweN",
+  "tags": []
+}

@@ -1,0 +1,1268 @@
+{
+  "name": "WF-08_Dashboard_Visualization_VH0",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -600,
+        120
+      ],
+      "id": "7a8ab2b9-9087-4e91-8cbd-7237e4db5316",
+      "name": "Schedule_Auto_Refresh"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -600,
+        300
+      ],
+      "id": "4245e1d9-869c-4e4a-b3fb-33ef8b18ab99",
+      "name": "Manual_Trigger_Dashboard"
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "vh0-dashboard",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -600,
+        480
+      ],
+      "id": "a1804dc9-8a2f-415e-b0b3-df3e43929004",
+      "name": "Webhook_View_Dashboard",
+      "webhookId": "fa09c161-ac7f-47b3-bfdf-c666262d2aaa"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inp = $input.first()?.json ?? {};\nlet trigger_source = 'manual';\nif (inp.headers && typeof inp.headers === 'object') {\n  trigger_source = 'webhook';\n} else if (inp.timestamp || inp['Readable date'] || inp.Year) {\n  trigger_source = 'schedule';\n}\n\nconst now = new Date();\nconst iso = now.toISOString();\nconst stamp = iso.slice(0, 10).replace(/-/g, '') + '-' + iso.slice(11, 19).replace(/:/g, '');\nconst case_id = (inp.query && inp.query.case_id) ? String(inp.query.case_id).trim() : 'CASE-0031';\n\nreturn [{\n  json: {\n    trigger_source,\n    snapshot_id: `SNAP-VH0-${stamp}`,\n    snapshot_at: iso,\n    case_id\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        300
+      ],
+      "id": "07937cdb-991b-440b-9c5e-3a04137d90ae",
+      "name": "CODE_Init_Dashboard_Run"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 874967903,
+          "mode": "list",
+          "cachedResultName": "sheet_DonHang",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=874967903"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -60,
+        300
+      ],
+      "id": "d57787ff-2c69-4fc0-9335-4e0ec82f4700",
+      "name": "GS_Read_DonHang",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 831296301,
+          "mode": "list",
+          "cachedResultName": "sheet_DongDonHang",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=831296301"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        160,
+        300
+      ],
+      "id": "52596b4f-2937-430c-baf7-5bf0a4c4b16e",
+      "name": "GS_Read_DongDonHang",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 311587718,
+          "mode": "list",
+          "cachedResultName": "sheet_SanPham",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=311587718"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        380,
+        300
+      ],
+      "id": "d3457195-60e9-45cb-bb67-82af5177c91c",
+      "name": "GS_Read_SanPham",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1403969063,
+          "mode": "list",
+          "cachedResultName": "sheet_DonMua",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1403969063"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        600,
+        300
+      ],
+      "id": "6fb451df-d811-45b9-a1a5-fcffb789c623",
+      "name": "GS_Read_DonMua",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 568314550,
+          "mode": "list",
+          "cachedResultName": "sheet_GiaoNhan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=568314550"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        820,
+        300
+      ],
+      "id": "1899634f-6842-4520-baa4-3b0980a58c87",
+      "name": "GS_Read_GiaoNhan",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1282510921,
+          "mode": "list",
+          "cachedResultName": "sheet_GiaoVan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1282510921"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1040,
+        300
+      ],
+      "id": "984a7633-7647-472f-a3f3-a6d991a1d433",
+      "name": "GS_Read_GiaoVan",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1752024988,
+          "mode": "list",
+          "cachedResultName": "sheet_Approval",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1752024988"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1260,
+        300
+      ],
+      "id": "1d822ce2-62de-48d9-8eb6-147b34720139",
+      "name": "GS_Read_Approval",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1480,
+        300
+      ],
+      "id": "fb91697d-679d-4f68-a5b5-048b6209a870",
+      "name": "GS_Read_Audit",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "sheet_KhongPhuHop",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1700,
+        300
+      ],
+      "id": "c0f9937d-42d2-4b92-ab2a-abec04adf106",
+      "name": "GS_Read_KhongPhuHop",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "de_registry",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1920,
+        300
+      ],
+      "id": "7556df59-9841-45f0-b555-887405e3f108",
+      "name": "GS_Read_DE_Registry",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1314319377,
+          "mode": "list",
+          "cachedResultName": "OUT_VH0_to_M0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1314319377"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2140,
+        300
+      ],
+      "id": "26b32ec2-708f-4619-9fb2-1b241d46f7d2",
+      "name": "GS_Read_OUT_M0",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1998485701,
+          "mode": "list",
+          "cachedResultName": "OUT_VH0_to_TH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1998485701"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2360,
+        300
+      ],
+      "id": "0f192750-d27a-4fa7-94ea-51e0b4f9b9cf",
+      "name": "GS_Read_OUT_TH0",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const init = $('CODE_Init_Dashboard_Run').first().json;\nconst caseId = init.case_id || 'CASE-0031';\n\nfunction getRows(nodeName) {\n  try {\n    return $(nodeName)\n      .all()\n      .map(i => i.json)\n      .filter(r => r && typeof r === 'object' && Object.keys(r).length > 0 &&\n        Object.values(r).some(v => v !== '' && v !== null && v !== undefined));\n  } catch (e) {\n    return [];\n  }\n}\n\nfunction toNum(v) {\n  if (v === '' || v === null || v === undefined) return 0;\n  const n = Number(v);\n  return Number.isFinite(n) ? n : 0;\n}\n\nfunction parseDateMs(val) {\n  if (!val) return NaN;\n  const s = String(val).trim();\n  if (/^\\d{4}-\\d{2}-\\d{2}/.test(s)) return Date.parse(s.slice(0, 10));\n  const m = s.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/);\n  if (m) return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]));\n  const num = Number(s);\n  if (Number.isFinite(num) && num > 25569) return Math.round((num - 25569) * 86400 * 1000);\n  return Date.parse(s);\n}\n\nconst donHang = getRows('GS_Read_DonHang');\nconst dongDonHang = getRows('GS_Read_DongDonHang');\nconst sanPham = getRows('GS_Read_SanPham');\nconst donMua = getRows('GS_Read_DonMua');\nconst giaoNhan = getRows('GS_Read_GiaoNhan');\nconst giaoVan = getRows('GS_Read_GiaoVan');\nconst approval = getRows('GS_Read_Approval');\nconst audit = getRows('GS_Read_Audit');\nconst ncr = getRows('GS_Read_KhongPhuHop');\nconst deRegistry = getRows('GS_Read_DE_Registry');\nconst outM0 = getRows('GS_Read_OUT_M0');\nconst outTH0 = getRows('GS_Read_OUT_TH0');\n\n// 1. Operational KPIs (matching Dashboard tab 1-to-1)\nconst so_count = donHang.filter(r => String(r.so_id || '').trim() !== '').length;\n\nconst shortage_lines = dongDonHang.filter(r => {\n  const st = String(r.stock_status || '').trim().toLowerCase();\n  return st.startsWith('thiếu') || toNum(r.shortfall_qty) > 0;\n}).length;\n\nconst item0012 = sanPham.find(r => String(r.item_id || '').trim() === 'ITEM-0012') || {};\nconst item0012_stock = toNum(item0012.stock_qty);\nconst item0012_reorder = toNum(item0012.reorder_point || 10);\n\nconst apr_pending = approval.filter(r => String(r.status || '').trim() === 'Chờ duyệt').length;\nconst po_draft_pending = donMua.filter(r => {\n  const st = String(r.status || '').trim().toLowerCase();\n  return st === 'draft' || st === 'pending';\n}).length;\n\n// 3-way reconciliation (matching calc_DoiChieu)\nconst soline31b = dongDonHang.find(r => String(r.soline_id || '').trim() === 'SOLINE-0031b')\n  || dongDonHang.find(r => String(r.item_id || '').trim() === 'ITEM-0012')\n  || {};\nconst po0015 = donMua.find(r => String(r.po_id || '').trim() === 'PO-0015')\n  || donMua.find(r => String(r.case_id || '').trim() === caseId)\n  || null;\nconst grn0015 = giaoNhan.find(r => String(r.grn_id || '').trim() === 'GRN-0015')\n  || giaoNhan.find(r => String(r.case_id || '').trim() === caseId)\n  || null;\n\nlet reconcile_3way = 'chưa có PO';\nif (po0015) {\n  if (!grn0015) {\n    reconcile_3way = 'chưa nhận';\n  } else {\n    const soShortfall = soline31b.shortfall_qty !== undefined && soline31b.shortfall_qty !== ''\n      ? toNum(soline31b.shortfall_qty)\n      : Math.max(0, toNum(soline31b.qty_ordered) - item0012_stock);\n    const poQty = toNum(po0015.qty_ordered);\n    const grnQty = toNum(grn0015.received_qty);\n    const poCost = toNum(po0015.unit_cost);\n    const expCost = toNum(item0012.unit_price);\n    const qtyOk = Math.abs(soShortfall - poQty) <= 0 && Math.abs(poQty - grnQty) <= 0;\n    const priceOk = expCost > 0 ? (Math.abs(poCost - expCost) / expCost <= 0.02) : true;\n    reconcile_3way = (qtyOk && priceOk) ? 'khớp' : 'lệch';\n  }\n}\n\nconst late_shipments = giaoVan.filter(r => {\n  const cMs = parseDateMs(r.commit_date);\n  const pMs = parseDateMs(r.planned_date);\n  if (Number.isFinite(cMs) && Number.isFinite(pMs)) return cMs > pMs;\n  return Boolean(r.commit_date && r.planned_date && String(r.commit_date) > String(r.planned_date));\n}).length;\n\nconst open_ncr = ncr.filter(r => String(r.status || '').trim().toLowerCase() === 'mở').length;\nconst caseAudit = audit.filter(r => String(r.case_id || '').trim() === caseId);\nconst case0031_evt_count = caseAudit.length;\n\n// 2. Governance Invariants (must equal 0)\nconst de_missing_owner = deRegistry.filter(r =>\n  String(r.de_id || '').trim() !== '' &&\n  (!String(r.owner_human || '').trim() || !String(r.identity_kind || '').trim())\n).length;\nconst evt_missing_case_id = audit.filter(r =>\n  String(r.event_id || '').trim() !== '' && !String(r.case_id || '').trim()\n).length;\nconst apr_approved_no_decider = approval.filter(r =>\n  String(r.status || '').trim() === 'Đã duyệt' && !String(r.decided_by || '').trim()\n).length;\nconst po_left_draft_no_apr = donMua.filter(r => {\n  const st = String(r.status || '').trim().toLowerCase();\n  return String(r.po_id || '').trim() !== '' && st !== '' && st !== 'draft' && !String(r.apr_ref || '').trim();\n}).length;\nconst invariant_violations = de_missing_owner + evt_missing_case_id + apr_approved_no_decider + po_left_draft_no_apr;\n\n// 3. ROI Metrics\nconst roi_auto_events = audit.filter(r => String(r.actor || '').includes('[AI]')).length;\nconst roi_human_gates = approval.filter(r => String(r.apr_id || '').trim() !== '').length;\nconst roi_time_saved_min = roi_auto_events * 4;\nconst llm_cost_usd = 0;\n\n// 4. Overall Status & Exceptions\nconst exceptions = [];\nif (shortage_lines > 0) exceptions.push(`Thiếu hàng ${shortage_lines} dòng (ITEM-0012 tồn ${item0012_stock}/${item0012_reorder})`);\nif (item0012_stock < item0012_reorder) exceptions.push(`Tồn ITEM-0012 (${item0012_stock}) dưới điểm đặt hàng (${item0012_reorder})`);\nif (apr_pending > 0) exceptions.push(`${apr_pending} yêu cầu APR đang chờ duyệt`);\nif (reconcile_3way === 'lệch') exceptions.push('Lệch đối chiếu 3 chiều SO↔PO↔GRN');\nif (late_shipments > 0) exceptions.push(`${late_shipments} vận đơn giao trễ`);\nif (open_ncr > 0) exceptions.push(`${open_ncr} phiếu NCR đang mở`);\nif (invariant_violations > 0) exceptions.push(`Vi phạm ${invariant_violations} bất biến Governance`);\n\nlet overall_status = 'OK';\nif (shortage_lines > 0 || reconcile_3way === 'lệch' || late_shipments > 0 || open_ncr > 0) {\n  overall_status = 'NGOẠI LỆ';\n} else if (invariant_violations > 0) {\n  overall_status = 'CẦN XỬ LÝ';\n} else if (apr_pending > 0 || po_draft_pending > 0) {\n  overall_status = 'CHỜ NGƯỜI DUYỆT';\n}\nconst has_exceptions = exceptions.length > 0;\nconst exceptions_summary = has_exceptions ? exceptions.join(' | ') : 'Không có ngoại lệ';\n\n// 5. 6-Stage Pipeline Status\nconst so31 = donHang.find(r => String(r.case_id || '').trim() === caseId) || {};\nconst ship31 = giaoVan.find(r => String(r.case_id || '').trim() === caseId) || {};\nconst m0Handoff = outM0.find(r => String(r.case_ref || '').trim() === caseId);\nconst th0Handoff = outTH0.find(r => String(r.case_ref || '').trim() === caseId);\nconst hasAprP4Approved = approval.some(r => String(r.gate_owner || '').includes('P4') && String(r.status || '').trim() === 'Đã duyệt');\nconst hasAprP6Approved = approval.some(r => String(r.gate_owner || '').includes('P6') && String(r.status || '').trim() === 'Đã duyệt');\n\nconst pipeline_stages = [\n  {\n    step: '1. Tiếp nhận đơn',\n    de: 'DE-OP-01',\n    state: (so31.status && so31.status !== 'mới') ? 'done' : (so_count > 0 ? 'pending' : 'todo'),\n    detail: so31.so_id ? `${so31.so_id} (${so31.status || 'mới'})` : 'Chưa có SO'\n  },\n  {\n    step: '2. Kiểm tồn & Cổng P4',\n    de: 'DE-OP-02',\n    state: hasAprP4Approved ? 'done' : (shortage_lines > 0 ? 'warn' : 'todo'),\n    detail: hasAprP4Approved ? 'P4 Đã duyệt' : (shortage_lines > 0 ? `Thiếu ${shortage_lines} dòng` : 'Chưa kiểm tồn')\n  },\n  {\n    step: '3. Đề xuất mua (PO)',\n    de: 'DE-OP-04',\n    state: hasAprP6Approved ? 'done' : (po0015 ? 'warn' : 'todo'),\n    detail: po0015 ? `${po0015.po_id} (${po0015.status || 'draft'})` : 'Chưa tạo PO'\n  },\n  {\n    step: '4. Xác minh NCC & Nhập kho',\n    de: 'DE-OP-05',\n    state: grn0015 ? (reconcile_3way === 'lệch' ? 'warn' : 'done') : 'todo',\n    detail: grn0015 ? `${grn0015.grn_id} (${reconcile_3way})` : 'Chưa nhận GRN'\n  },\n  {\n    step: '5. Theo dõi giao hàng',\n    de: 'DE-OP-03',\n    state: ship31.ship_id ? (late_shipments > 0 ? 'warn' : 'done') : 'todo',\n    detail: ship31.ship_id ? `${ship31.ship_id} (${ship31.trang_thai_giao || 'đang giao'})` : 'Chưa tạo SHIP'\n  },\n  {\n    step: '6. Handoff OUT_*',\n    de: 'ORC-OP',\n    state: (m0Handoff && th0Handoff) ? 'done' : ((m0Handoff || th0Handoff) ? 'warn' : 'todo'),\n    detail: (m0Handoff && th0Handoff) ? 'Đã xuất M0 & TH0' : 'Chờ bàn giao'\n  }\n];\n\n// 6. Chart Datasets\nconst inventory_chart = {\n  labels: sanPham.map(r => r.item_id || r.item_name || ''),\n  names: sanPham.map(r => r.item_name || r.item_id || ''),\n  stock: sanPham.map(r => toNum(r.stock_qty)),\n  reorder: sanPham.map(r => toNum(r.reorder_point))\n};\n\nconst deCounts = {};\nconst actorCounts = {};\nfor (const ev of audit) {\n  const de = String(ev.de_id || 'Khác').trim() || 'Khác';\n  const ac = String(ev.actor || 'Khác').trim() || 'Khác';\n  deCounts[de] = (deCounts[de] || 0) + 1;\n  actorCounts[ac] = (actorCounts[ac] || 0) + 1;\n}\nconst audit_by_de_chart = {\n  labels: Object.keys(deCounts),\n  counts: Object.values(deCounts)\n};\nconst audit_by_actor_chart = {\n  labels: Object.keys(actorCounts),\n  counts: Object.values(actorCounts)\n};\n\n// 7. M14 Structured Findings (Dữ kiện / Suy luận / Thiếu dữ liệu)\nconst du_kien = [\n  `Đơn hàng đã tiếp nhận: ${so_count} SO (${so31.so_id || 'chưa có'}, trạng thái: ${so31.status || 'N/A'}).`,\n  `Tồn kho ITEM-0012 hiện tại: ${item0012_stock} / ngưỡng đặt lại ${item0012_reorder}.`,\n  `Yêu cầu duyệt đang chờ: ${apr_pending}; PO nháp/chờ: ${po_draft_pending}; đối chiếu 3 chiều: ${reconcile_3way}.`,\n  `Tổng số sự kiện Audit của ${caseId}: ${case0031_evt_count} EVT; vi phạm bất biến Governance: ${invariant_violations}.`\n];\nconst suy_luan = [];\nif (shortage_lines > 0 && !po0015) suy_luan.push('Đơn hàng đang bị chặn tại cổng P4/P6 để xử lý thiếu hàng trước khi phát hành PO.');\nelse if (po0015 && !grn0015) suy_luan.push('Đã có PO nháp/đã tạo nhưng chưa phát sinh phiếu nhập kho GRN.');\nelse if (reconcile_3way === 'khớp' && m0Handoff && th0Handoff) suy_luan.push('Chuỗi cung ứng CASE-0031 đã đối chiếu 3 chiều khớp và hoàn tất bàn giao sang M0 & TH0.');\nelse if (reconcile_3way === 'lệch') suy_luan.push('Phát hiện sai lệch 3 chiều SO↔PO↔GRN — hệ thống giữ trạng thái ngoại lệ để người kiểm tra, không tự sửa.');\nelse suy_luan.push('Hệ thống đang ở trạng thái seed hoặc chờ kích hoạt bước điều phối tiếp theo.');\nif (late_shipments > 0) suy_luan.push('Có vận đơn giao trễ so với planned_date, cần P4 phối hợp với M0.');\n\nconst thieu_du_lieu = [];\nif (!po0015) thieu_du_lieu.push('Chưa có dữ liệu đơn mua (sheet_DonMua trống).');\nif (!grn0015) thieu_du_lieu.push('Chưa có phiếu nhập kho (sheet_GiaoNhan trống).');\nif (!ship31.ship_id) thieu_du_lieu.push('Chưa có bản ghi giao vận (sheet_GiaoVan trống).');\nif (case0031_evt_count < 15) thieu_du_lieu.push(`Chuỗi Audit hiện mới có ${case0031_evt_count}/15 EVT cho ${caseId}.`);\nif (!m0Handoff || !th0Handoff) thieu_du_lieu.push('Chưa có đầy đủ dữ liệu bàn giao OUT_VH0_to_M0 / OUT_VH0_to_TH0.');\n\nconst recent_audits = audit.slice(-10).reverse().map(r => ({\n  event_id: r.event_id || '',\n  case_id: r.case_id || '',\n  de_id: r.de_id || '',\n  action: r.action || '',\n  actor: r.actor || '',\n  timestamp: r.timestamp || '',\n  ref: r.ref || '',\n  result: r.result || ''\n}));\n\nconst snapshot_row = {\n  snapshot_id: init.snapshot_id,\n  snapshot_at: init.snapshot_at,\n  case_id: caseId,\n  so_count,\n  shortage_lines,\n  item0012_stock,\n  item0012_reorder,\n  apr_pending,\n  po_draft_pending,\n  reconcile_3way,\n  late_shipments,\n  open_ncr,\n  case0031_evt_count,\n  invariant_violations,\n  overall_status,\n  exceptions_summary,\n  roi_auto_events,\n  roi_time_saved_min,\n  llm_cost_usd\n};\n\nconst audit_record = {\n  event_id: `EVT-DASH-${init.snapshot_id.slice(-6)}`,\n  case_id: caseId,\n  de_id: 'ORC-OP',\n  action: 'refresh_dashboard_snapshot',\n  actor: '[AI]',\n  timestamp: init.snapshot_at,\n  ref: init.snapshot_id,\n  result: `${overall_status} | EVT=${case0031_evt_count} | ViPham=${invariant_violations}`\n};\n\nreturn [{\n  json: {\n    trigger_source: init.trigger_source,\n    has_exceptions,\n    snapshot_row,\n    audit_record,\n    invariants: [\n      { name: 'DE thiếu owner_human / identity_kind', count: de_missing_owner },\n      { name: 'EVT thiếu case_id', count: evt_missing_case_id },\n      { name: \"APR 'Đã duyệt' nhưng thiếu decided_by\", count: apr_approved_no_decider },\n      { name: 'PO đã rời draft nhưng thiếu apr_ref', count: po_left_draft_no_apr }\n    ],\n    roi: {\n      roi_auto_events,\n      roi_human_gates,\n      roi_time_saved_min,\n      llm_cost_usd\n    },\n    pipeline_stages,\n    charts: {\n      inventory_chart,\n      audit_by_de_chart,\n      audit_by_actor_chart\n    },\n    m14: { du_kien, suy_luan, thieu_du_lieu },\n    recent_audits\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2580,
+        300
+      ],
+      "id": "90878917-2687-4756-bbe6-f7a7c76ced81",
+      "name": "CODE_Build_Dashboard_Analytics",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst s = d.snapshot_row;\n\nfunction esc(v) {\n  return String(v ?? '')\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;');\n}\n\nfunction badgeClass(st) {\n  if (st === 'OK' || st === 'khớp' || st === 'done') return 'badge-ok';\n  if (st === 'NGOẠI LỆ' || st === 'lệch' || st === 'CẦN XỬ LÝ') return 'badge-danger';\n  return 'badge-warn';\n}\n\nconst kpiCards = [\n  { label: 'Đơn tiếp nhận (SO)', val: s.so_count, sub: 'Mục tiêu ≥ 1', cls: s.so_count > 0 ? 'ok' : 'warn' },\n  { label: 'Dòng đơn THIẾU hàng', val: s.shortage_lines, sub: 'Ngưỡng = 0', cls: s.shortage_lines > 0 ? 'danger' : 'ok' },\n  { label: 'Tồn ITEM-0012', val: s.item0012_stock, sub: `Điểm đặt hàng: ${s.item0012_reorder}`, cls: s.item0012_stock < s.item0012_reorder ? 'warn' : 'ok' },\n  { label: 'APR chờ duyệt', val: s.apr_pending, sub: 'Cổng P4 / P6 (L2)', cls: s.apr_pending > 0 ? 'warn' : 'ok' },\n  { label: 'PO draft / pending', val: s.po_draft_pending, sub: 'Chưa tự gửi NCC', cls: s.po_draft_pending > 0 ? 'warn' : 'ok' },\n  { label: 'Đối chiếu 3 chiều', val: s.reconcile_3way, sub: 'SO ↔ PO ↔ GRN', cls: s.reconcile_3way === 'khớp' ? 'ok' : (s.reconcile_3way === 'lệch' ? 'danger' : 'warn') },\n  { label: 'Giao trễ (SHIP)', val: s.late_shipments, sub: 'commit > planned', cls: s.late_shipments > 0 ? 'danger' : 'ok' },\n  { label: 'NCR đang mở', val: s.open_ncr, sub: 'Kiểm hàng kho', cls: s.open_ncr > 0 ? 'danger' : 'ok' },\n  { label: 'Số EVT CASE-0031', val: `${s.case0031_evt_count}/15`, sub: `Vi phạm bất biến: ${s.invariant_violations}`, cls: s.case0031_evt_count >= 15 && s.invariant_violations === 0 ? 'ok' : 'warn' }\n];\n\nconst pipelineHtml = d.pipeline_stages.map(p => `\n  <div class=\"pipe-step pipe-${esc(p.state)}\">\n    <div class=\"pipe-de\">${esc(p.de)}</div>\n    <div class=\"pipe-title\">${esc(p.step)}</div>\n    <div class=\"pipe-detail\">${esc(p.detail)}</div>\n  </div>`).join('');\n\nconst invRowsHtml = d.invariants.map(inv => `\n  <tr>\n    <td>${esc(inv.name)}</td>\n    <td style=\"text-align:center;font-weight:700;\">${esc(inv.count)}</td>\n    <td style=\"text-align:center;\"><span class=\"badge ${inv.count === 0 ? 'badge-ok' : 'badge-danger'}\">${inv.count === 0 ? 'OK' : 'VI PHẠM'}</span></td>\n  </tr>`).join('');\n\nconst auditRowsHtml = d.recent_audits.length > 0\n  ? d.recent_audits.map(a => `\n    <tr>\n      <td><code>${esc(a.event_id)}</code></td>\n      <td>${esc(a.de_id)}</td>\n      <td>${esc(a.action)}</td>\n      <td>${esc(a.actor)}</td>\n      <td>${esc(a.ref)}</td>\n      <td>${esc(a.result)}</td>\n    </tr>`).join('')\n  : '<tr><td colspan=\"6\" style=\"text-align:center;color:#64748b;\">Chưa có bản ghi Audit (trạng thái seed)</td></tr>';\n\nconst chartDataJson = JSON.stringify({\n  inv: d.charts.inventory_chart,\n  de: d.charts.audit_by_de_chart,\n  actor: d.charts.audit_by_actor_chart,\n  roi: [d.roi.roi_auto_events, d.roi.roi_human_gates, d.roi.roi_time_saved_min]\n});\n\nconst dashboard_html = `<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\">\n<title>VH0 Daily Intelligence – ${esc(s.case_id)}</title>\n<script src=\"https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js\"></script>\n<style>\n  * { box-sizing: border-box; }\n  body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; color: #0f172a; }\n  .wrap { max-width: 1280px; margin: 0 auto; padding: 24px; }\n  .header { background: linear-gradient(135deg,#0f172a,#1e3a8a); color: #fff; padding: 20px 24px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }\n  .header h1 { margin: 0 0 4px; font-size: 20px; }\n  .header .meta { font-size: 13px; color: #cbd5e1; }\n  .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }\n  .badge-ok { background: #dcfce7; color: #166534; }\n  .badge-warn { background: #fef3c7; color: #92400e; }\n  .badge-danger { background: #fee2e2; color: #991b1b; }\n  .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px; margin-top: 18px; }\n  .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.08); border-top: 4px solid #cbd5e1; }\n  .card.ok { border-top-color: #16a34a; }\n  .card.warn { border-top-color: #d97706; }\n  .card.danger { border-top-color: #dc2626; }\n  .card-label { font-size: 12px; color: #475569; font-weight: 600; text-transform: uppercase; }\n  .card-val { font-size: 26px; font-weight: 800; margin: 6px 0 4px; }\n  .card-sub { font-size: 12px; color: #64748b; }\n  .panel { background: #fff; border-radius: 12px; padding: 18px; margin-top: 18px; box-shadow: 0 1px 3px rgba(15,23,42,.08); }\n  .panel h2 { margin: 0 0 14px; font-size: 15px; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }\n  .pipeline { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 10px; }\n  .pipe-step { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; background: #f8fafc; }\n  .pipe-done { border-color: #86efac; background: #f0fdf4; }\n  .pipe-warn { border-color: #fcd34d; background: #fffbeb; }\n  .pipe-de { font-size: 11px; font-weight: 700; color: #1d4ed8; }\n  .pipe-title { font-size: 13px; font-weight: 700; margin: 4px 0; }\n  .pipe-detail { font-size: 12px; color: #475569; }\n  .charts-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(320px,1fr)); gap: 16px; margin-top: 18px; }\n  .chart-box { position: relative; height: 260px; }\n  .m14-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 14px; }\n  .m14-col { background: #f8fafc; border-radius: 10px; padding: 12px 14px; border: 1px solid #e2e8f0; }\n  .m14-col h3 { margin: 0 0 8px; font-size: 13px; }\n  .m14-col ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: #334155; }\n  table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }\n  th { background: #f8fafc; color: #334155; font-weight: 700; }\n</style>\n</head>\n<body>\n<div class=\"wrap\">\n  <div class=\"header\">\n    <div>\n      <h1>TÂY NGUYÊN FOOD · Module VH0 Daily Intelligence (${esc(s.case_id)})</h1>\n      <div class=\"meta\">Snapshot: <strong>${esc(s.snapshot_id)}</strong> · Cập nhật: ${esc(s.snapshot_at)} · ROI tiết kiệm: <strong>${esc(s.roi_time_saved_min)} phút</strong> · LLM Cost: <strong>$${esc(s.llm_cost_usd)}</strong></div>\n    </div>\n    <div><span class=\"badge ${badgeClass(s.overall_status)}\" style=\"font-size:14px;padding:8px 16px;\">${esc(s.overall_status)}</span></div>\n  </div>\n\n  <div class=\"grid-kpi\">\n    ${kpiCards.map(k => `<div class=\"card ${k.cls}\"><div class=\"card-label\">${esc(k.label)}</div><div class=\"card-val\">${esc(k.val)}</div><div class=\"card-sub\">${esc(k.sub)}</div></div>`).join('')}\n  </div>\n\n  <div class=\"panel\">\n    <h2>Tiến trình xử lý tuyến ${esc(s.case_id)} (6 chặng DE / ORC-OP)</h2>\n    <div class=\"pipeline\">${pipelineHtml}</div>\n  </div>\n\n  <div class=\"charts-grid\">\n    <div class=\"panel\" style=\"margin-top:0;\">\n      <h2>Biểu đồ 1 · Tồn kho vs Điểm đặt hàng (sheet_SanPham)</h2>\n      <div class=\"chart-box\"><canvas id=\"chartInv\"></canvas></div>\n    </div>\n    <div class=\"panel\" style=\"margin-top:0;\">\n      <h2>Biểu đồ 2 · Phân bố Audit Event theo DE</h2>\n      <div class=\"chart-box\"><canvas id=\"chartDe\"></canvas></div>\n    </div>\n    <div class=\"panel\" style=\"margin-top:0;\">\n      <h2>Biểu đồ 3 · Tỷ lệ Actor &amp; Chỉ số ROI</h2>\n      <div class=\"chart-box\"><canvas id=\"chartActor\"></canvas></div>\n    </div>\n  </div>\n\n  <div class=\"panel\">\n    <h2>Bản tin điều hành M14 (Phân tách Dữ kiện · Suy luận · Thiếu dữ liệu)</h2>\n    <div class=\"m14-grid\">\n      <div class=\"m14-col\"><h3>1. Dữ kiện thực tế</h3><ul>${d.m14.du_kien.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>\n      <div class=\"m14-col\"><h3>2. Suy luận vận hành</h3><ul>${d.m14.suy_luan.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>\n      <div class=\"m14-col\"><h3>3. Dữ liệu còn thiếu</h3><ul>${(d.m14.thieu_du_lieu.length ? d.m14.thieu_du_lieu : ['Không thiếu dữ liệu đầu vào']).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>\n    </div>\n  </div>\n\n  <div class=\"panel\">\n    <h2>Kiểm tra bất biến Governance (Bắt buộc = 0)</h2>\n    <table><thead><tr><th>Bất biến kiểm soát</th><th style=\"text-align:center;\">Số vi phạm</th><th style=\"text-align:center;\">Trạng thái</th></tr></thead><tbody>${invRowsHtml}</tbody></table>\n  </div>\n\n  <div class=\"panel\">\n    <h2>Nhật ký Audit gần nhất (sheet_Audit · tối đa 10 dòng)</h2>\n    <table><thead><tr><th>Event ID</th><th>DE</th><th>Action</th><th>Actor</th><th>Ref</th><th>Result</th></tr></thead><tbody>${auditRowsHtml}</tbody></table>\n  </div>\n</div>\n<script>\nconst DATA = ${chartDataJson};\nif (typeof Chart !== 'undefined') {\n  new Chart(document.getElementById('chartInv'), {\n    type: 'bar',\n    data: {\n      labels: DATA.inv.labels,\n      datasets: [\n        { label: 'Tồn kho (stock_qty)', data: DATA.inv.stock, backgroundColor: '#2563eb' },\n        { label: 'Điểm đặt hàng (reorder_point)', data: DATA.inv.reorder, backgroundColor: '#f59e0b' }\n      ]\n    },\n    options: { responsive: true, maintainAspectRatio: false }\n  });\n  new Chart(document.getElementById('chartDe'), {\n    type: 'bar',\n    data: {\n      labels: DATA.de.labels.length ? DATA.de.labels : ['Chưa có EVT'],\n      datasets: [{ label: 'Số sự kiện EVT', data: DATA.de.counts.length ? DATA.de.counts : [0], backgroundColor: '#0ea5e9' }]\n    },\n    options: { responsive: true, maintainAspectRatio: false }\n  });\n  new Chart(document.getElementById('chartActor'), {\n    type: 'doughnut',\n    data: {\n      labels: DATA.actor.labels.length ? DATA.actor.labels : ['Chưa có EVT'],\n      datasets: [{ data: DATA.actor.counts.length ? DATA.actor.counts : [1], backgroundColor: ['#16a34a', '#f59e0b', '#6366f1', '#94a3b8'] }]\n    },\n    options: { responsive: true, maintainAspectRatio: false }\n  });\n}\n</script>\n</body>\n</html>`;\n\nconst email_draft_html = `<div style=\"font-family:Arial,sans-serif;max-width:720px;margin:0 auto;color:#0f172a;\">\n  <h2 style=\"color:#1e3a8a;margin-bottom:6px;\">[TÂY NGUYÊN FOOD] Bản tin Dashboard &amp; Ngoại lệ VH0 (${esc(s.case_id)})</h2>\n  <p style=\"font-size:13px;color:#475569;margin-top:0;\">Snapshot: <strong>${esc(s.snapshot_id)}</strong> · Thời gian: ${esc(s.snapshot_at)} · Trạng thái: <strong>${esc(s.overall_status)}</strong></p>\n  <p style=\"background:#fef3c7;border-left:4px solid #d97706;padding:10px 12px;font-size:13px;\"><strong>Tóm tắt ngoại lệ:</strong> ${esc(s.exceptions_summary)}</p>\n  <table style=\"width:100%;border-collapse:collapse;font-size:13px;margin:12px 0;\">\n    <tr style=\"background:#f1f5f9;\"><th style=\"padding:8px;border:1px solid #cbd5e1;text-align:left;\">Chỉ số M13</th><th style=\"padding:8px;border:1px solid #cbd5e1;text-align:right;\">Giá trị</th></tr>\n    <tr><td style=\"padding:8px;border:1px solid #cbd5e1;\">Đơn đã tiếp nhận (SO)</td><td style=\"padding:8px;border:1px solid #cbd5e1;text-align:right;\">${esc(s.so_count)}</td></tr>\n    <tr><td style=\"padding:8px;border:1px solid #cbd5e1;\">Dòng đơn thiếu hàng</td><td style=\"padding:8px;border:1px solid #cbd5e1;text-align:right;\">${esc(s.shortage_lines)}</td></tr>\n    <tr><td style=\"padding:8px;border:1px solid #cbd5e1;\">Tồn ITEM-0012 / Điểm đặt hàng</td><td style=\"padding:8px;border:1px solid #cbd5e1;text-align:right;\">${esc(s.item0012_stock)} / ${esc(s.item0012_reorder)}</td></tr>\n    <tr><td style=\"padding:8px;border:1px solid #cbd5e1;\">APR đang chờ duyệt</td><td style=\"padding:8px;border:1px solid #cbd5e1;text-align:right;\">${esc(s.apr_pending)}</td></tr>\n    <tr><td style=\"padding:8px;border:1px solid #cbd5e1;\">Đối chiếu 3 chiều</td><td style=\"padding:8px;border:1px solid #cbd5e1;text-align:right;\">${esc(s.reconcile_3way)}</td></tr>\n    <tr><td style=\"padding:8px;border:1px solid #cbd5e1;\">Giao trễ (SHIP) / NCR mở</td><td style=\"padding:8px;border:1px solid #cbd5e1;text-align:right;\">${esc(s.late_shipments)} / ${esc(s.open_ncr)}</td></tr>\n    <tr><td style=\"padding:8px;border:1px solid #cbd5e1;\">Vi phạm bất biến Governance</td><td style=\"padding:8px;border:1px solid #cbd5e1;text-align:right;\">${esc(s.invariant_violations)}</td></tr>\n  </table>\n  <p style=\"font-size:12px;color:#64748b;\"><em>Lưu ý M14: Thư được lưu tự động ở dạng NHÁP (Draft) để P4/P6 kiểm tra trước khi gửi.</em></p>\n</div>`;\n\nreturn [{\n  json: {\n    ...d,\n    dashboard_html,\n    email_draft_html\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2820,
+        300
+      ],
+      "id": "3b8342d7-5fcd-42fc-8661-92742fb78764",
+      "name": "CODE_Render_Dashboard_HTML"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "sheet_Dashboard_Data",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "snapshot_id": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.snapshot_id }}",
+            "snapshot_at": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.snapshot_at }}",
+            "case_id": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.case_id }}",
+            "so_count": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.so_count }}",
+            "shortage_lines": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.shortage_lines }}",
+            "item0012_stock": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.item0012_stock }}",
+            "item0012_reorder": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.item0012_reorder }}",
+            "apr_pending": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.apr_pending }}",
+            "po_draft_pending": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.po_draft_pending }}",
+            "reconcile_3way": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.reconcile_3way }}",
+            "late_shipments": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.late_shipments }}",
+            "open_ncr": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.open_ncr }}",
+            "case0031_evt_count": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.case0031_evt_count }}",
+            "invariant_violations": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.invariant_violations }}",
+            "overall_status": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.overall_status }}",
+            "exceptions_summary": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.exceptions_summary }}",
+            "roi_auto_events": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.roi_auto_events }}",
+            "roi_time_saved_min": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.roi_time_saved_min }}",
+            "llm_cost_usd": "={{ $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.llm_cost_usd }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "snapshot_id",
+              "displayName": "snapshot_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "snapshot_at",
+              "displayName": "snapshot_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "so_count",
+              "displayName": "so_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "shortage_lines",
+              "displayName": "shortage_lines",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "item0012_stock",
+              "displayName": "item0012_stock",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "item0012_reorder",
+              "displayName": "item0012_reorder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "apr_pending",
+              "displayName": "apr_pending",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "po_draft_pending",
+              "displayName": "po_draft_pending",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reconcile_3way",
+              "displayName": "reconcile_3way",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "late_shipments",
+              "displayName": "late_shipments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "open_ncr",
+              "displayName": "open_ncr",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case0031_evt_count",
+              "displayName": "case0031_evt_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "invariant_violations",
+              "displayName": "invariant_violations",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "overall_status",
+              "displayName": "overall_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "exceptions_summary",
+              "displayName": "exceptions_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "roi_auto_events",
+              "displayName": "roi_auto_events",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "roi_time_saved_min",
+              "displayName": "roi_time_saved_min",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "llm_cost_usd",
+              "displayName": "llm_cost_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3060,
+        300
+      ],
+      "id": "9ed9cd59-42b2-4d3a-8192-0df496ace1a1",
+      "name": "GS_Append_Dashboard_Snapshot",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $('CODE_Build_Dashboard_Analytics').first().json.audit_record.event_id }}",
+            "case_id": "={{ $('CODE_Build_Dashboard_Analytics').first().json.audit_record.case_id }}",
+            "de_id": "={{ $('CODE_Build_Dashboard_Analytics').first().json.audit_record.de_id }}",
+            "action": "={{ $('CODE_Build_Dashboard_Analytics').first().json.audit_record.action }}",
+            "actor": "={{ $('CODE_Build_Dashboard_Analytics').first().json.audit_record.actor }}",
+            "timestamp": "={{ $('CODE_Build_Dashboard_Analytics').first().json.audit_record.timestamp }}",
+            "ref": "={{ $('CODE_Build_Dashboard_Analytics').first().json.audit_record.ref }}",
+            "result": "={{ $('CODE_Build_Dashboard_Analytics').first().json.audit_record.result }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3300,
+        300
+      ],
+      "id": "15593b75-3a2d-447b-9ca8-eeab7d003cde",
+      "name": "GS_Append_Dashboard_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fd00ef18-e253-4fa6-9dc8-cbfdefc364be",
+              "leftValue": "={{ $('CODE_Init_Dashboard_Run').first().json.trigger_source }}",
+              "rightValue": "webhook",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3540,
+        300
+      ],
+      "id": "52302b88-ff2b-4626-9263-af503a08cd7e",
+      "name": "IF_Is_Webhook_Request"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $('CODE_Render_Dashboard_HTML').first().json.dashboard_html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        3800,
+        140
+      ],
+      "id": "833c23ea-9e81-4e4a-a287-3562438eea0f",
+      "name": "Respond_Dashboard_HTML"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fdc18f03-b11c-40a6-b938-f39b79e2b2b5",
+              "leftValue": "={{ $('CODE_Build_Dashboard_Analytics').first().json.has_exceptions }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3800,
+        420
+      ],
+      "id": "d44cfeab-4826-4957-839d-0039d005ae42",
+      "name": "IF_Has_Exception_For_Draft"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ '[TÂY NGUYÊN FOOD][VH0 M13/M14] Bản tin Dashboard & Ngoại lệ – ' + $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.overall_status + ' – ' + $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row.snapshot_id }}",
+        "emailType": "html",
+        "message": "={{ $('CODE_Render_Dashboard_HTML').first().json.email_draft_html }}",
+        "options": {
+          "sendTo": "nthang1826@gmail.com"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        4060,
+        340
+      ],
+      "id": "6f1cb94a-380f-4181-a26c-84204177914e",
+      "name": "Gmail_Create_Exception_Draft",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "kHjJQvkdL7b717yc",
+          "name": "Gmail account 9"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $('CODE_Build_Dashboard_Analytics').first().json.snapshot_row;\nreturn [{\n  json: {\n    status: 'success',\n    snapshot_id: s.snapshot_id,\n    case_id: s.case_id,\n    overall_status: s.overall_status,\n    exceptions_summary: s.exceptions_summary,\n    roi_time_saved_min: s.roi_time_saved_min\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4060,
+        520
+      ],
+      "id": "3e2cff1e-a52c-492c-9597-535cb570fb39",
+      "name": "CODE_Finish_Dashboard_Run"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule_Auto_Refresh": {
+      "main": [
+        [
+          {
+            "node": "CODE_Init_Dashboard_Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual_Trigger_Dashboard": {
+      "main": [
+        [
+          {
+            "node": "CODE_Init_Dashboard_Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook_View_Dashboard": {
+      "main": [
+        [
+          {
+            "node": "CODE_Init_Dashboard_Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Init_Dashboard_Run": {
+      "main": [
+        [
+          {
+            "node": "GS_Read_DonHang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Read_DonHang": {
+      "main": [
+        [
+          {
+            "node": "GS_Read_DongDonHang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Read_DongDonHang": {
+      "main": [
+        [
+          {
+            "node": "GS_Read_SanPham",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Read_SanPham": {
+      "main": [
+        [
+          {
+            "node": "GS_Read_DonMua",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Read_DonMua": {
+      "main": [
+        [
+          {
+            "node": "GS_Read_GiaoNhan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Read_GiaoNhan": {
+      "main": [
+        [
+          {
+            "node": "GS_Read_GiaoVan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Read_GiaoVan": {
+      "main": [
+        [
+          {
+            "node": "GS_Read_Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Read_Approval": {
+      "main": [
+        [
+          {
+            "node": "GS_Read_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Read_Audit": {
+      "main": [
+        [
+          {
+            "node": "GS_Read_KhongPhuHop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Read_KhongPhuHop": {
+      "main": [
+        [
+          {
+            "node": "GS_Read_DE_Registry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Read_DE_Registry": {
+      "main": [
+        [
+          {
+            "node": "GS_Read_OUT_M0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Read_OUT_M0": {
+      "main": [
+        [
+          {
+            "node": "GS_Read_OUT_TH0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Read_OUT_TH0": {
+      "main": [
+        [
+          {
+            "node": "CODE_Build_Dashboard_Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Build_Dashboard_Analytics": {
+      "main": [
+        [
+          {
+            "node": "CODE_Render_Dashboard_HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Render_Dashboard_HTML": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_Dashboard_Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_Dashboard_Snapshot": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_Dashboard_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_Dashboard_Audit": {
+      "main": [
+        [
+          {
+            "node": "IF_Is_Webhook_Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Is_Webhook_Request": {
+      "main": [
+        [
+          {
+            "node": "Respond_Dashboard_HTML",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF_Has_Exception_For_Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Has_Exception_For_Draft": {
+      "main": [
+        [
+          {
+            "node": "Gmail_Create_Exception_Draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CODE_Finish_Dashboard_Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "654b0cf7-bb8d-41f5-b219-d1137101a608",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

@@ -1,0 +1,1510 @@
+{
+  "name": "WF-03_DE-OP-02_Doi-Chieu-Chung-Tu",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a574ec66-6ad4-44af-9e57-e0e020bb8981",
+      "name": "Execute Sub-workflow Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1f6efa7a-af00-425e-b120-5fb6b49c87dc",
+              "leftValue": "=\n{{ Boolean(\n  typeof $json.task_id === 'string' &&\n  $json.task_id.trim().length > 0 &&\n\n  typeof $json.case_id === 'string' &&\n  $json.case_id.trim().length > 0 &&\n\n  $json.from === 'ORC-OP' &&\n  $json.to === 'DE-OP-02' &&\n\n  ['check_inventory', 'reconcile_order'].includes($json.intent) &&\n\n  typeof $json.payload?.case_ref === 'string' &&\n  $json.payload.case_ref.trim().length > 0 &&\n\n  typeof $json.payload?.so_id === 'string' &&\n  $json.payload.so_id.trim().length > 0 &&\n\n  $json.constraints?.demo_data_only === true &&\n  $json.constraints?.write_mode === 'draft' &&\n  $json.constraints?.require_audit === true &&\n  $json.constraints?.human_approval_required_for_restricted_actions === true\n) }}\n",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "0d091e9a-2a96-4b29-b76c-4b3a3ad34c72",
+      "name": "IF_Validate_Task_Envelope"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.intent }}",
+                    "rightValue": "check_inventory",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "af4d5f35-7302-4e29-8c79-890bee2042d1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "check_inventory"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "717ed7a8-25f5-441b-b1e5-c3d09640c624",
+                    "leftValue": "={{ $json.intent }}",
+                    "rightValue": "reconcile_order",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reconcile_order"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "70fa2696-e89f-425d-9ff3-ae43539a885b",
+      "name": "SWITCH_Intent"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 831296301,
+          "mode": "list",
+          "cachedResultName": "sheet_DongDonHang",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=831296301"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "so_id",
+              "lookupValue": "={{ $json.payload.so_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        -272
+      ],
+      "id": "7bf9ee15-c320-428f-8f20-80263f959ffe",
+      "name": "GS_Get_Order_Lines",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 311587718,
+          "mode": "list",
+          "cachedResultName": "sheet_SanPham",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=311587718"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        -272
+      ],
+      "id": "6092385f-76c6-4a27-8a2c-8ea0931b78a8",
+      "name": "GS_Get_Inventory",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// 1. Lấy dữ liệu từ hai node Google Sheets\nconst orderLines = $('GS_Get_Order_Lines').all().map(i => i.json);\nconst inventoryRows = $('GS_Get_Inventory').all().map(i => i.json);\n\n// 2. Lấy Task Envelope ban đầu\nconst task = $('Execute Sub-workflow Trigger').first().json;\n\n// 3. Kiểm tra dữ liệu đầu vào\nif (orderLines.length === 0) {\n  throw new Error('Không tìm thấy dòng đơn hàng');\n}\n\nif (inventoryRows.length === 0) {\n  throw new Error('Không tìm thấy dữ liệu tồn kho');\n}\n\n// 4. Ghép từng dòng đơn hàng với tồn kho\nconst results = orderLines.map(line => {\n  const itemId = String(line.item_id ?? '').trim();\n  const orderedQty = Number(line.qty_ordered);\n\n  if (!itemId) {\n    throw new Error('Dòng đơn hàng thiếu item_id');\n  }\n\n  if (!Number.isFinite(orderedQty) || orderedQty <= 0) {\n    throw new Error(`Số lượng đặt không hợp lệ: ${itemId}`);\n  }\n\n  const inventory = inventoryRows.find(\n    row => String(row.item_id ?? '').trim() === itemId\n  );\n\n  if (!inventory) {\n    throw new Error(`Không tìm thấy tồn kho: ${itemId}`);\n  }\n\n  const stockQty = Number(inventory.stock_qty);\n\n  if (!Number.isFinite(stockQty) || stockQty < 0) {\n    throw new Error(`Tồn kho không hợp lệ: ${itemId}`);\n  }\n\n  const shortageQty = Math.max(0, orderedQty - stockQty);\n\n  return {\n    soline_id: line.soline_id,\n    item_id: itemId,\n    item_name: inventory.item_name ?? null,\n    ordered_qty: orderedQty,\n    stock_qty: stockQty,\n    shortage_qty: shortageQty,\n    stock_status: shortageQty > 0 ? 'shortage' : 'sufficient',\n    purchase_required: shortageQty > 0\n  };\n});\n\n// 5. Tổng hợp kết quả\nconst shortageItems = results.filter(\n  item => item.shortage_qty > 0\n);\n\nconst totalShortageQty = shortageItems.reduce(\n  (sum, item) => sum + item.shortage_qty, 0\n);\n\n// 6. Trả kết quả\nreturn [{\n  json: {\n    task_id: task.task_id,\n    case_id: task.case_id,\n    so_id: task.payload.so_id,\n    de_id: 'DE-OP-02',\n\n    status: shortageItems.length > 0\n      ? 'needs_human'\n      : 'success',\n\n    total_items: results.length,\n    total_shortage_qty: totalShortageQty,\n    items: results,\n    purchase_needs: shortageItems,\n\n    needs_human: shortageItems.length > 0,\n    message: shortageItems.length > 0\n      ? 'Phát hiện thiếu hàng, cần P4 xem xét phương án bổ sung.'\n      : 'Tồn kho đáp ứng toàn bộ đơn hàng.'\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -272
+      ],
+      "id": "3668766c-a5c7-4ed3-a576-3b1431471ab4",
+      "name": "CODE_Calculate_Stock_Shortage"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ 'EVT-DE-02-' + $execution.id + '-COMPLETE' }}",
+            "case_id": "={{ $('CODE_Calculate_Stock_Shortage').first().json.case_id }}",
+            "de_id": "={{ $('CODE_Calculate_Stock_Shortage').first().json.de_id }}",
+            "action": "=checking_inventory",
+            "actor": "=n8n_DE-OP-02",
+            "timestamp": "={{ $now.toFormat('HH:mm:ss - dd/MM/yyyy') }}",
+            "ref": "={{ $('CODE_Calculate_Stock_Shortage').first().json.task_id}}",
+            "result": "=needs_human"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1664,
+        -464
+      ],
+      "id": "ce4ff9c3-2b3c-4479-981f-87694fcb7298",
+      "name": "GS_Append_Inventory_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1d1b2da0-b83a-49ff-a227-624aa23099a1",
+              "leftValue": "={{ $('CODE_Calculate_Stock_Shortage').first().json.total_shortage_qty > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1824,
+        -368
+      ],
+      "id": "eefef1f0-d1bf-4337-8abe-c829e9c0976e",
+      "name": "IF_Has_Stock_Shortage"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst result = $('CODE_Calculate_Stock_Shortage').first().json;\nconst task = $('Execute Sub-workflow Trigger').first().json;\n\nconst shortageItems = result.purchase_needs ?? [];\n\nif (shortageItems.length === 0) {\n  throw new Error('Không có mặt hàng thiếu để tạo yêu cầu P4');\n}\n\nconst shortageSummary = shortageItems.map(item => ({\n  item_id: item.item_id,\n  item_name: item.item_name,\n  ordered_qty: item.ordered_qty,\n  stock_qty: item.stock_qty,\n  shortage_qty: item.shortage_qty\n}));\n\nconst approvalId = `APR-OP02-${task.case_id}-${Date.now()}`;\n\nreturn [{\n  json: {\n    task_id: task.task_id,\n    case_id: task.case_id,\n    so_id: result.so_id,\n    de_id: 'DE-OP-02',\n\n    approval_request: {\n      approval_id: approvalId,\n      case_id: task.case_id,\n      reference_id: result.so_id,\n      approval_type: 'inventory_shortage_plan',\n      approval_level: 'P4',\n      requested_by: 'DE-OP-02',\n      status: 'pending',\n      decision: '',\n      reason: 'Phát hiện tồn kho không đủ đáp ứng đơn hàng.',\n      proposed_action: 'Giao phần hàng đủ tồn kho trước và lập đề nghị bổ sung phần thiếu.',\n      shortage_items: shortageSummary,\n      needs_human: true\n    },\n\n    status: 'needs_approval',\n    needs_human: true,\n    message: 'Đã chuẩn bị yêu cầu P4 phê duyệt phương án xử lý thiếu hàng.'\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2032,
+        -480
+      ],
+      "id": "c78d2a72-0602-46d0-ac9c-7c9a42107f5d",
+      "name": "CODE_Prepare_P4_Approval"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1752024988,
+          "mode": "list",
+          "cachedResultName": "sheet_Approval",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1752024988"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "apr_id": "={{ $json.approval_request.approval_id }}",
+            "case_id": "={{ $json.approval_request.case_id }}",
+            "de_id": "={{ $json.de_id }}",
+            "gate_owner": "P4",
+            "type": "inventory_shortage_plan",
+            "ref": "={{ $json.so_id }}",
+            "created_at": "={{ $now.toFormat('HH:mm:ss - dd/MM/yyyy') }}",
+            "note": "={{ $json.approval_request.proposed_action }}",
+            "status": "Chờ duyệt"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "apr_id",
+              "displayName": "apr_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "gate_owner",
+              "displayName": "gate_owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decided_by",
+              "displayName": "decided_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decided_at",
+              "displayName": "decided_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "note",
+              "displayName": "note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Chỉ P4/P6 sửa cột G, I, J (protected range). n8n chỉ tạo dòng 'Chờ duyệt'.",
+              "displayName": "Chỉ P4/P6 sửa cột G, I, J (protected range). n8n chỉ tạo dòng 'Chờ duyệt'.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2208,
+        -496
+      ],
+      "id": "d0f62547-01c1-44ad-a259-1ea24dec7e27",
+      "name": "GS_Create_P4_Approval",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst result = $('CODE_Calculate_Stock_Shortage').first().json;\nconst approval = $('CODE_Prepare_P4_Approval').first().json.approval_request;\nconst task = $('Execute Sub-workflow Trigger').first().json;\n\nconst appended = $input.first().json;\n\nreturn [{\n  json: {\n    task_id: task.task_id,\n    case_id: task.case_id,\n    from: 'DE-OP-02',\n    to: 'ORC-OP',\n    intent: task.intent,\n\n    status: 'needs_human',\n    output_ref: result.so_id,\n    audit_id: $('CODE_Prepare_P4_Approval').first().json.audit_id,\n\n    needs_human: true,\n    approval_required: true,\n    approval_id: approval.approval_id,\n    gate_owner: 'P4',\n    approval_status: 'Chờ duyệt',\n\n    inventory_summary: {\n      total_items: result.total_items,\n      total_shortage_qty: result.total_shortage_qty,\n      items: result.items\n    },\n\n    message: 'Đã ghi yêu cầu P4 vào sheet_Approval. ORC-OP cần tạm dừng luồng và chờ P4 phê duyệt trước khi chuyển sang DE-OP-04.',\n    approval_record_created: Boolean(appended)\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2432,
+        -512
+      ],
+      "id": "6d2a4cfb-42cc-4cfe-b321-c89f8bf8a1e3",
+      "name": "CODE_Build_Inventory_Result"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst result = $('CODE_Calculate_Stock_Shortage').first().json;\nconst task = $('Execute Sub-workflow Trigger').first().json;\n\nreturn [{\n  json: {\n    task_id: task.task_id,\n    case_id: task.case_id,\n    from: 'DE-OP-02',\n    to: 'ORC-OP',\n    intent: task.intent,\n\n    status: 'success',\n    output_ref: result.so_id,\n    audit_id: $('CODE_Prepare_Inventory_Audit').first().json.audit_id,\n\n    needs_human: false,\n    approval_required: false,\n    approval_id: null,\n    gate_owner: null,\n    approval_status: null,\n\n    inventory_summary: {\n      total_items: result.total_items,\n      total_shortage_qty: 0,\n      items: result.items\n    },\n\n    message: 'Tồn kho đáp ứng toàn bộ đơn hàng. Không cần tạo yêu cầu phê duyệt bổ sung hàng.'\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2064,
+        -224
+      ],
+      "id": "82b5d62e-3874-4cde-b9bd-7a47c973d0ca",
+      "name": "CODE_Build_Stock_Sufficient_Result"
+    },
+    {
+      "parameters": {
+        "jsCode": "const result = $input.first().json;\nconst items = result.items ?? [];\n\nif (items.length === 0) {\n  throw new Error(\n    'Không có dòng đơn hàng để cập nhật snapshot tồn kho'\n  );\n}\n\nreturn items.map(item => ({\n  json: {\n    soline_id: item.soline_id,\n    item_id: item.item_id,\n    stock_at_check: item.stock_qty,\n    shortfall_qty: item.shortage_qty,\n    stock_status: item.shortage_qty > 0\n      ? 'thiếu hàng'\n      : 'đủ hàng'\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        -464
+      ],
+      "id": "dd62b374-47a9-49fb-9bff-df1698a750f4",
+      "name": "CODE_Prepare_Stock_Snapshot_Rows"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 831296301,
+          "mode": "list",
+          "cachedResultName": "sheet_DongDonHang",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=831296301"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "soline_id": "={{ $json.soline_id }}",
+            "stock_at_check do DE-OP-02 ghi khi đối chiếu (snapshot, không đổi theo tồn sau GRN). Seed = trống.": "={{ $json.stock_at_check }}",
+            "stock_status": "={{ $json.stock_status }}",
+            "shortfall_qty": "={{ $json.shortfall_qty }}",
+            "stock_at_check": "={{ $json.stock_at_check }}"
+          },
+          "matchingColumns": [
+            "soline_id"
+          ],
+          "schema": [
+            {
+              "id": "soline_id",
+              "displayName": "soline_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "so_id",
+              "displayName": "so_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "item_id",
+              "displayName": "item_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "qty_ordered",
+              "displayName": "qty_ordered",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "unit_price",
+              "displayName": "unit_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "stock_at_check",
+              "displayName": "stock_at_check",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "shortfall_qty",
+              "displayName": "shortfall_qty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stock_status",
+              "displayName": "stock_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "line_total",
+              "displayName": "line_total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "stock_at_check do DE-OP-02 ghi khi đối chiếu (snapshot, không đổi theo tồn sau GRN). Seed = trống.",
+              "displayName": "stock_at_check do DE-OP-02 ghi khi đối chiếu (snapshot, không đổi theo tồn sau GRN). Seed = trống.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1472,
+        -464
+      ],
+      "id": "68c6f771-836e-420b-b802-a98463ac0592",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 831296301,
+          "mode": "list",
+          "cachedResultName": "sheet_DongDonHang",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=831296301"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "so_id",
+              "lookupValue": "={{ $json.payload.so_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "e95cfa2f-eeea-4d62-a05f-d751a262d20a",
+      "name": "GS_Get_Reconcile_SO_Lines",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1403969063,
+          "mode": "list",
+          "cachedResultName": "sheet_DonMua",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1403969063"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "case_id",
+              "lookupValue": "={{ $('Execute Sub-workflow Trigger').first().json.case_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        0
+      ],
+      "id": "bcd0f654-7377-405c-a7ac-f4976a4b6eb2",
+      "name": "GS_Get_Reconcile_PO",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 568314550,
+          "mode": "list",
+          "cachedResultName": "sheet_GiaoNhan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=568314550"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "case_id",
+              "lookupValue": "={{ $('Execute Sub-workflow Trigger').first().json.case_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "54087fe9-05c3-4061-9a91-96a50c91ae2b",
+      "name": "GS_Get_Reconcile_GRN",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const getRows = (nodeName) => {\n  return $(nodeName)\n    .all()\n    .map(item => item.json)\n    .filter(row => row && Object.keys(row).length > 0);\n};\n\nconst task = $('Execute Sub-workflow Trigger').first().json;\n\nconst soLines = getRows('GS_Get_Reconcile_SO_Lines');\nconst poRows = getRows('GS_Get_Reconcile_PO');\nconst grnRows = getRows('GS_Get_Reconcile_GRN');\n\n// Kiểm tra chứng từ còn thiếu\nconst missingDocuments = [];\n\nif (soLines.length === 0) {\n  missingDocuments.push('SO');\n}\n\nif (poRows.length === 0) {\n  missingDocuments.push('PO');\n}\n\nif (grnRows.length === 0) {\n  missingDocuments.push('GRN');\n}\n\n// Chưa có đủ chứng từ thì chuyển người xử lý\nif (missingDocuments.length > 0) {\n  const eventId = `EVT-OP-02-RECON-${Date.now()}`;\n\n  return [{\n    json: {\n      task_id: task.task_id,\n      case_id: task.case_id,\n      so_id: task.payload.so_id,\n      de_id: 'DE-OP-02',\n\n      status: 'needs_human',\n      needs_human: true,\n      approval_required: true,\n      gate_owner: 'P4',\n      approval_status: 'pending',\n\n      reconciliation_status: 'missing_documents',\n      missing_documents: missingDocuments,\n\n      document_summary: {\n        so_lines: soLines.length,\n        po_documents: poRows.length,\n        grn_documents: grnRows.length\n      },\n\n      audit_id: eventId,\n      message: `Chưa đủ chứng từ đối chiếu. Thiếu: ${missingDocuments.join(', ')}. Cần người phụ trách kiểm tra.`\n    }\n  }];\n}\n\n// Nếu đã đủ chứng từ, trả dữ liệu cho bước kiểm tra chi tiết\nreturn [{\n  json: {\n    task_id: task.task_id,\n    case_id: task.case_id,\n    so_id: task.payload.so_id,\n    de_id: 'DE-OP-02',\n\n    status: 'ready_for_reconciliation',\n    needs_human: false,\n\n    document_summary: {\n      so_lines: soLines.length,\n      po_documents: poRows.length,\n      grn_documents: grnRows.length\n    },\n\n    so_lines: soLines,\n    po_rows: poRows,\n    grn_rows: grnRows,\n\n    message: 'Đã thu thập đủ SO, PO và GRN. Sẵn sàng đối chiếu chi tiết.'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "5398c55d-1ab4-40fc-be48-6429a9cfed12",
+      "name": "CODE_Reconcile_SO_PO_GRN",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const result = $input.first().json;\n\nconst eventId = `EVT-OP-02-RECON-${Date.now()}`;\nconst timestamp = new Date().toISOString();\n\nlet auditResult;\n\nif (result.status === 'needs_human') {\n  auditResult = 'missing_documents_detected';\n} else if (result.status === 'ready_for_reconciliation') {\n  auditResult = 'documents_collected';\n} else {\n  auditResult = 'reconciliation_error';\n}\n\nconst auditRecord = {\n  event_id: eventId,\n  case_id: result.case_id,\n  de_id: 'DE-OP-02',\n  action: 'reconcile_order',\n  actor: '[AI]',\n  timestamp,\n  ref: result.so_id,\n  result: auditResult\n};\n\nreturn [{\n  json: {\n    ...result,\n    audit_id: eventId,\n    audit_record: auditRecord\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "03a9e225-8e0c-4c3d-8dd5-1480deaad236",
+      "name": "CODE_Prepare_Reconcile_Audit",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "case_id": "={{ $json.audit_record.case_id }}",
+            "de_id": "={{ $json.audit_record.de_id }}",
+            "action": "={{ $json.audit_record.action }}",
+            "actor": "={{ $json.audit_record.actor }}",
+            "timestamp": "={{ $now.toFormat('HH:mm:ss - dd/MM/yyyy') }}",
+            "ref": "={{ $json.audit_record.ref }}",
+            "result": "={{ $json.audit_record.result }}",
+            "event_id": "={{ $json.audit_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1792,
+        0
+      ],
+      "id": "2ba5a610-537a-47fb-acf5-ccca74cd8447",
+      "name": "GS_Append_Reconcile_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0ed48be7-6d23-4c56-9b04-15d430425776",
+              "leftValue": "={{ $('CODE_Prepare_Reconcile_Audit').first().json.status === 'needs_human' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2000,
+        0
+      ],
+      "id": "c6a6f43c-313f-4eba-bd54-58674d72ac91",
+      "name": "IF_Reconcile_Needs_Human"
+    },
+    {
+      "parameters": {
+        "jsCode": "const result = $('CODE_Prepare_Reconcile_Audit').first().json;\nconst task = $('Execute Sub-workflow Trigger').first().json;\n\nreturn [\n  {\n    json: {\n      task_id: task.task_id,\n      case_id: task.case_id,\n\n      from: 'DE-OP-02',\n      to: 'ORC-OP',\n      intent: task.intent,\n\n      status: 'needs_human',\n      output_ref: result.so_id,\n      audit_id: result.audit_id,\n\n      needs_human: true,\n\n      approval_required: false,\n      gate_owner: null,\n      approval_status: null,\n\n      reconciliation_status: result.reconciliation_status,\n      missing_documents: result.missing_documents,\n      document_summary: result.document_summary,\n\n      message: result.message,\n\n      next_action:\n        'Người phụ trách kiểm tra và bổ sung chứng từ còn thiếu trước khi tiếp tục đối chiếu SO-PO-GRN.'\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2272,
+        -112
+      ],
+      "id": "2c98303b-e858-4e7b-8093-4ce571f54659",
+      "name": "CODE_Build_Reconcile_Needs_Human_Result"
+    },
+    {
+      "parameters": {
+        "jsCode": "const task = $input.first()?.json ?? {};\n\nconst eventId = `EVT-ORC-INVALID-${Date.now()}`;\nconst timestamp = new Date().toISOString();\n\nconst auditRecord = {\n  event_id: eventId,\n  case_id: task.case_id ?? '',\n  de_id: 'DE-OP-02',\n  action: 'validate_task_envelope',\n  actor: '[AI]',\n  timestamp,\n  ref: task.payload?.so_id ?? '',\n  result: 'reject_invalid_task'\n};\n\nreturn [\n  {\n    json: {\n      task_id: task.task_id ?? '',\n      case_id: task.case_id ?? '',\n      from: 'DE-OP-02',\n      to: 'ORC-OP',\n      intent: task.intent ?? '',\n\n      status: 'error',\n      needs_human: true,\n      approval_required: false,\n      gate_owner: null,\n      approval_status: null,\n\n      error_code: 'INVALID_TASK_ENVELOPE',\n      message: 'Task envelope không hợp lệ. DE-OP-02 từ chối thực hiện nghiệp vụ.',\n\n      audit_id: eventId,\n      audit_record: auditRecord\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        176
+      ],
+      "id": "d83fd0e2-db15-4a3f-92e4-7667474f7a15",
+      "name": "CODE_Build_Invalid_Task_Result"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s",
+          "mode": "list",
+          "cachedResultName": "SABAN_VH0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002567716,
+          "mode": "list",
+          "cachedResultName": "sheet_Audit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FNtBQKyomUXyexrBkYJanDE_WwzNK_NyAoLcRj5zf6s/edit#gid=1002567716"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $json.audit_record.event_id }}",
+            "case_id": "={{ $json.audit_record.case_id }}",
+            "de_id": "={{ $json.audit_record.de_id }}",
+            "action": "={{ $json.audit_record.action }}",
+            "actor": "={{ $json.audit_record.actor }}",
+            "timestamp": "={{ $json.audit_record.timestamp }}",
+            "ref": "={{ $json.audit_record.ref }}",
+            "result": "={{ $json.audit_record.result }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_id",
+              "displayName": "de_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "displayName": "APPEND-ONLY: bảo vệ cả tab; timestamp ISO 8601; ghi TRƯỚC khi trả kết quả.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        640,
+        176
+      ],
+      "id": "c8a9a120-489b-4fb3-8f09-6f6c61b486f2",
+      "name": "GS_Append_Invalid_Task_Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T6BzdpXgkcDO2CBn",
+          "name": "Google Sheets account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const prepared = $('CODE_Prepare_Invalid_Task_Audit')\n  .first().json;\n\nconst task = $('Execute Sub-workflow Trigger')\n  .first().json;\n\nreturn [\n  {\n    json: {\n      task_id: task.task_id ?? null,\n      case_id: task.case_id ?? null,\n\n      from: 'DE-OP-02',\n      to: 'ORC-OP',\n      intent: task.intent ?? null,\n\n      status: 'error',\n      output_ref: task.payload?.so_id ?? null,\n\n      audit_id: prepared.audit_id,\n\n      needs_human: true,\n      approval_required: false,\n      gate_owner: null,\n      approval_status: null,\n\n      error_code: 'INVALID_TASK_ENVELOPE',\n\n      message:\n        'Task envelope không hợp lệ. DE-OP-02 đã từ chối thực hiện nghiệp vụ.',\n\n      next_action:\n        'ORC-OP kiểm tra và gửi lại task với đầy đủ thông tin bắt buộc.'\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        176
+      ],
+      "id": "ef543223-1427-473d-88fb-341ce9c95137",
+      "name": "CODE_Return_Invalid_Task_Result"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Execute Sub-workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "IF_Validate_Task_Envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Validate_Task_Envelope": {
+      "main": [
+        [
+          {
+            "node": "SWITCH_Intent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CODE_Build_Invalid_Task_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SWITCH_Intent": {
+      "main": [
+        [
+          {
+            "node": "GS_Get_Order_Lines",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GS_Get_Reconcile_SO_Lines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Get_Order_Lines": {
+      "main": [
+        [
+          {
+            "node": "GS_Get_Inventory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Get_Inventory": {
+      "main": [
+        [
+          {
+            "node": "CODE_Calculate_Stock_Shortage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Calculate_Stock_Shortage": {
+      "main": [
+        [
+          {
+            "node": "CODE_Prepare_Stock_Snapshot_Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_Inventory_Audit": {
+      "main": [
+        [
+          {
+            "node": "IF_Has_Stock_Shortage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Has_Stock_Shortage": {
+      "main": [
+        [
+          {
+            "node": "CODE_Prepare_P4_Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CODE_Build_Stock_Sufficient_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Prepare_P4_Approval": {
+      "main": [
+        [
+          {
+            "node": "GS_Create_P4_Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Create_P4_Approval": {
+      "main": [
+        [
+          {
+            "node": "CODE_Build_Inventory_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Prepare_Stock_Snapshot_Rows": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_Inventory_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Get_Reconcile_SO_Lines": {
+      "main": [
+        [
+          {
+            "node": "GS_Get_Reconcile_PO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Get_Reconcile_PO": {
+      "main": [
+        [
+          {
+            "node": "GS_Get_Reconcile_GRN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Get_Reconcile_GRN": {
+      "main": [
+        [
+          {
+            "node": "CODE_Reconcile_SO_PO_GRN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Reconcile_SO_PO_GRN": {
+      "main": [
+        [
+          {
+            "node": "CODE_Prepare_Reconcile_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Prepare_Reconcile_Audit": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_Reconcile_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_Reconcile_Audit": {
+      "main": [
+        [
+          {
+            "node": "IF_Reconcile_Needs_Human",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Reconcile_Needs_Human": {
+      "main": [
+        [
+          {
+            "node": "CODE_Build_Reconcile_Needs_Human_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CODE_Build_Invalid_Task_Result": {
+      "main": [
+        [
+          {
+            "node": "GS_Append_Invalid_Task_Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Append_Invalid_Task_Audit": {
+      "main": [
+        [
+          {
+            "node": "CODE_Return_Invalid_Task_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "21434341-05e5-43a2-aa7a-5cf0b12b5377",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d58426e777dd0c8d6f93d8aa82976f1a19a992b35778ade01ee30d97c4be5b8"
+  },
+  "nodeGroups": [],
+  "id": "zb6uYdW1sUojDbf6",
+  "tags": []
+}
